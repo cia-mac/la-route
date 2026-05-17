@@ -2523,6 +2523,8 @@ const Studio = (() => {
   let masterVolume = null;     // global volume scaler
   let masterLimiter = null;    // post-volume brick-wall limiter
   let masterAnalyser = null;
+  let sharedReverb = null;     // shared reverb bus — all channels send here
+  let sharedDelay  = null;     // shared delay bus — all channels send here
   // recording state — PCM tap → lamejs mp3
   let recProcessor = null;
   let recSink = null;
@@ -2531,6 +2533,18 @@ const Studio = (() => {
   let recStartTime = 0;
   let recTimerInterval = null;
   let recState = 'idle'; // idle | recording | encoding
+
+  function _buildReverbIR(ctx, seconds) {
+    const len = Math.round(ctx.sampleRate * seconds);
+    const buf = ctx.createBuffer(2, len, ctx.sampleRate);
+    for (let ch = 0; ch < 2; ch++) {
+      const d = buf.getChannelData(ch);
+      for (let i = 0; i < len; i++) {
+        d[i] = (Math.random() * 2 - 1) * Math.pow(1 - i / len, 2.2);
+      }
+    }
+    return buf;
+  }
 
   function ensureAudio() {
     if (ac) return;
@@ -2572,6 +2586,32 @@ const Studio = (() => {
     masterLimiter.connect(masterClipper);
     masterClipper.connect(ac.destination);
     masterClipper.connect(masterAnalyser);
+
+    // ── SHARED REVERB BUS ─────────────────────────────────────────────────
+    const rvConv = ac.createConvolver();
+    rvConv.buffer = _buildReverbIR(ac, 2.0);   // 2 s default
+    const rvDamp  = ac.createBiquadFilter();
+    rvDamp.type  = 'lowpass';
+    rvDamp.frequency.value = 7000; // 0.4 damp midpoint
+    const rvWet   = ac.createGain();
+    rvWet.gain.value = 0.85;
+    rvConv.connect(rvDamp);
+    rvDamp.connect(rvWet);
+    rvWet.connect(masterBus);
+    sharedReverb = { input: rvConv, conv: rvConv, damp: rvDamp, wet: rvWet };
+
+    // ── SHARED DELAY BUS ──────────────────────────────────────────────────
+    const dlNode  = ac.createDelay(2.0);
+    dlNode.delayTime.value = 0.375;
+    const dlFeed  = ac.createGain();
+    dlFeed.gain.value = 0.3;
+    const dlWet   = ac.createGain();
+    dlWet.gain.value = 0.75;
+    dlNode.connect(dlFeed);
+    dlFeed.connect(dlNode);   // feedback loop
+    dlNode.connect(dlWet);
+    dlWet.connect(masterBus);
+    sharedDelay = { input: dlNode, delay: dlNode, feedback: dlFeed, wet: dlWet };
 
     startMeter();
 
@@ -2970,7 +3010,9 @@ const Studio = (() => {
     }
   });
 
-  return { getContext, getBus, setModuleStatus, registerModule, getTempo, setTempo, playAll, stopAll, makeChannel, modules };
+  function getSharedReverb() { ensureAudio(); return sharedReverb; }
+  function getSharedDelay()  { ensureAudio(); return sharedDelay; }
+  return { getContext, getBus, setModuleStatus, registerModule, getTempo, setTempo, playAll, stopAll, makeChannel, modules, getSharedReverb, getSharedDelay };
 })();
 
 /* =========================================================================
