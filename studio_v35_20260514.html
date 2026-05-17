@@ -5817,6 +5817,49 @@ const Studio = (() => {
     grid.appendChild(sep);
   }
 
+  function initChannelFX(strip) {
+    const ac_ = Studio.getContext();
+    if (!ac_) return;
+    const ch = getChannel(strip.id);
+    if (!ch) return;
+    const masterBus_ = Studio.getBus();
+    const reverb     = Studio.getSharedReverb();
+    const delay_     = Studio.getSharedDelay();
+    if (!reverb || !delay_) return;
+
+    // Per-channel filter inserts
+    const locut = ac_.createBiquadFilter();
+    locut.type = 'highpass';
+    locut.frequency.value = 20;
+    locut.Q.value = 0.7;
+
+    const hicut = ac_.createBiquadFilter();
+    hicut.type = 'lowpass';
+    hicut.frequency.value = 22000;
+    hicut.Q.value = 0.7;
+
+    // Per-channel send gains (start at 0 — fully dry)
+    const reverbSend = ac_.createGain();
+    reverbSend.gain.value = 0;
+    const delaySend = ac_.createGain();
+    delaySend.gain.value = 0;
+
+    // Rewire: muteGain → locut → hicut → masterBus (was muteGain → masterBus)
+    try { ch.muteGain.disconnect(masterBus_); } catch (e) {}
+    ch.muteGain.connect(locut);
+    locut.connect(hicut);
+    hicut.connect(masterBus_);
+
+    // Parallel sends: hicut → send → shared bus input
+    hicut.connect(reverbSend);
+    reverbSend.connect(reverb.input);
+    hicut.connect(delaySend);
+    delaySend.connect(delay_.input);
+
+    strip.fx = { locut, hicut, reverbSend, delaySend };
+    wireFXKnobs(strip);
+  }
+
   function getChannel(id) {
     const mod = Studio.modules[id];
     if (!mod || !mod.getChannel) return null;
