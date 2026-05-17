@@ -5821,7 +5821,7 @@ const Studio = (() => {
     const ac_ = Studio.getContext();
     if (!ac_) return;
     const ch = getChannel(strip.id);
-    if (!ch) return;
+    if (!ch) { strip.fxPending = true; return; }
     const masterBus_ = Studio.getBus();
     const reverb     = Studio.getSharedReverb();
     const delay_     = Studio.getSharedDelay();
@@ -5865,16 +5865,24 @@ const Studio = (() => {
     const reverb = Studio.getSharedReverb();
     const ac_    = Studio.getContext();
     if (!reverb || !ac_) return;
-    const seconds = 0.3 + sizeVal * 3.7; // 0.3 s → 4.0 s
-    const len = Math.round(ac_.sampleRate * seconds);
-    const ir  = ac_.createBuffer(2, len, ac_.sampleRate);
-    for (let ch = 0; ch < 2; ch++) {
-      const d = ir.getChannelData(ch);
-      for (let i = 0; i < len; i++) {
-        d[i] = (Math.random() * 2 - 1) * Math.pow(1 - i / len, 2.2);
+    const prevGain = reverb.wet.gain.value;
+    const t = ac_.currentTime;
+    // fade out reverb wet to avoid click on buffer swap
+    reverb.wet.gain.setTargetAtTime(0.001, t, 0.025);
+    setTimeout(() => {
+      const seconds = 0.3 + sizeVal * 3.7; // 0.3 s → 4.0 s
+      const len = Math.round(ac_.sampleRate * seconds);
+      const ir  = ac_.createBuffer(2, len, ac_.sampleRate);
+      for (let ch = 0; ch < 2; ch++) {
+        const d = ir.getChannelData(ch);
+        for (let i = 0; i < len; i++) {
+          d[i] = (Math.random() * 2 - 1) * Math.pow(1 - i / len, 2.2);
+        }
       }
-    }
-    reverb.conv.buffer = ir;
+      reverb.conv.buffer = ir;
+      // fade back in
+      reverb.wet.gain.setTargetAtTime(prevGain, ac_.currentTime, 0.04);
+    }, 120); // 120 ms: enough for tau=0.025 to reach near-zero
   }
 
   function applyFXParam(strip, param, v) {
@@ -6016,6 +6024,8 @@ const Studio = (() => {
         if (ac && ch.channelGain) {
           ch.channelGain.gain.setTargetAtTime(getLevelForStrip(s), ac.currentTime, 0.02);
           syncedChannels.add(s.id);
+          // complete any deferred FX init that was skipped before first play
+          if (s.fxPending && !s.fx) { s.fxPending = false; initChannelFX(s); }
         }
       } catch (e) { console.warn('[mixer] applyInitialLevels failed for', s.id, e); }
     });
