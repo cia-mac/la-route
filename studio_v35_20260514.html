@@ -826,7 +826,7 @@
   }
   .mixer-grid {
     display: grid;
-    grid-template-columns: 80px 1fr 28px 80px 32px 32px 32px 32px;
+    grid-template-columns: 80px 1fr 28px 80px 32px 32px 32px 32px 32px;
     gap: 8px 12px;
     align-items: center;
   }
@@ -885,6 +885,89 @@
   .mix-solo.on { background: var(--accent); color: #0e0c08; border-color: var(--accent); }
   .mix-row { display: contents; }
   .mix-spacer { grid-column: 1 / -1; height: 4px; }
+
+  /* ── FX button ── */
+  .mix-fx {
+    width: 32px; height: 30px;
+    background: var(--panel-2); border: 1px solid var(--line);
+    color: var(--muted); border-radius: 3px;
+    font-size: 10px; font-weight: 700; letter-spacing: 0.06em;
+    cursor: pointer; font-family: inherit; padding: 0;
+    transition: all 80ms;
+  }
+  .mix-fx:hover { border-color: var(--muted); color: var(--ink); }
+  .mix-fx.on { background: var(--accent-2); color: var(--ink); border-color: var(--accent); }
+
+  /* ── FX inline strip ── */
+  .fx-strip {
+    grid-column: 1 / -1;
+    max-height: 0;
+    overflow: hidden;
+    transition: max-height 120ms ease;
+    background: var(--panel-2);
+    border-bottom: 1px solid var(--line);
+  }
+  .fx-strip.open { max-height: 120px; }
+
+  .fx-blocks {
+    display: flex;
+    align-items: flex-start;
+    padding: 10px 4px 10px 0;
+    gap: 0;
+  }
+  .fx-block {
+    display: flex;
+    flex-direction: column;
+    gap: 7px;
+    padding: 0 16px;
+  }
+  .fx-block:first-child { padding-left: 6px; }
+  .fx-block-title {
+    font-size: 8px;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    color: var(--accent);
+    padding-bottom: 3px;
+    border-bottom: 1px solid var(--accent-2);
+  }
+  .fx-knobs-row {
+    display: flex;
+    gap: 12px;
+    align-items: flex-end;
+  }
+  .fx-knob-wrap {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 3px;
+  }
+  .mix-fx-knob {
+    -webkit-appearance: none; appearance: none;
+    width: 44px; height: 3px;
+    background: var(--line-2);
+    border-radius: 1px; outline: none; cursor: pointer;
+  }
+  .mix-fx-knob::-webkit-slider-thumb {
+    -webkit-appearance: none;
+    width: 10px; height: 10px;
+    border-radius: 50%;
+    background: var(--accent);
+    border: none;
+    box-shadow: 0 0 0 2px var(--panel-2);
+  }
+  .fx-val-label {
+    font-size: 7px;
+    color: var(--muted);
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+  }
+  .fx-divider {
+    width: 1px;
+    background: var(--line);
+    align-self: stretch;
+    margin: 0 2px;
+    flex-shrink: 0;
+  }
 
   /* playing module row — tinted by module color */
   .mix-row[data-mod-row="drone"]   { --mc: var(--mod-drone); }
