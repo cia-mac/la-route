@@ -5661,6 +5661,45 @@ const Studio = (() => {
     { id: 'acid',   num: '/05', name: 'bassline',   defaultLevel: 0.65 },
   ];
   const channelStrips = {};
+  let openFxId   = null;       // which channel's FX strip is currently open
+  const fxButtons = {};        // id → FX button DOM ref for accordion management
+
+  function buildFXStripHTML(id) {
+    const k = (param, label, min, max, def, step) =>
+      `<div class="fx-knob-wrap">
+        <input type="range" class="mix-fx-knob"
+               data-fx="${id}" data-param="${param}"
+               min="${min}" max="${max}" value="${def}" step="${step || 0.01}">
+        <div class="fx-val-label">${label}</div>
+      </div>`;
+    return `<div class="fx-blocks">
+      <div class="fx-block">
+        <div class="fx-block-title">reverb</div>
+        <div class="fx-knobs-row">
+          ${k('rvSend','send',0,1,0)}
+          ${k('rvSize','size',0,1,0.5)}
+          ${k('rvDamp','damp',0,1,0.4)}
+        </div>
+      </div>
+      <div class="fx-divider"></div>
+      <div class="fx-block">
+        <div class="fx-block-title">delay</div>
+        <div class="fx-knobs-row">
+          ${k('dlSend','send',0,1,0)}
+          ${k('dlTime','time',50,800,375,1)}
+          ${k('dlFeed','feed',0,0.75,0.3)}
+        </div>
+      </div>
+      <div class="fx-divider"></div>
+      <div class="fx-block">
+        <div class="fx-block-title">filter</div>
+        <div class="fx-knobs-row">
+          ${k('flLo','lo-cut',20,800,20,1)}
+          ${k('flHi','hi-cut',2000,22000,22000,1)}
+        </div>
+      </div>
+    </div>`;
+  }
 
   function buildMixer() {
     grid.innerHTML = '';
@@ -5711,6 +5750,19 @@ const Studio = (() => {
         if (mod.isPlaying()) mod.stop(); else mod.play();
       });
 
+      // FX button
+      const fxBtn = document.createElement('button');
+      fxBtn.className = 'mix-fx';
+      fxBtn.textContent = 'FX';
+      fxBtn.setAttribute('data-tip', `Per-channel effects for ${m.name}.`);
+      fxButtons[m.id] = fxBtn;
+
+      // FX strip — spans full grid width, hidden until opened
+      const fxStrip = document.createElement('div');
+      fxStrip.className = 'fx-strip';
+      fxStrip.dataset.fxStrip = m.id;
+      fxStrip.innerHTML = buildFXStripHTML(m.id);
+
       grid.appendChild(name);
       grid.appendChild(fader);
       grid.appendChild(muteSpacer);
@@ -5718,9 +5770,11 @@ const Studio = (() => {
       grid.appendChild(val);
       grid.appendChild(mute);
       grid.appendChild(solo);
+      grid.appendChild(fxBtn);
       grid.appendChild(play);
+      grid.appendChild(fxStrip);   // spans 1 / -1 via CSS
 
-      const strip = { id: m.id, name, fader, val, meterFill, mute, solo, muted: false, soloed: false, defaultLevel: m.defaultLevel };
+      const strip = { id: m.id, name, fader, val, meterFill, mute, solo, fxBtn, fxStrip, muted: false, soloed: false, defaultLevel: m.defaultLevel, fx: null };
       channelStrips[m.id] = strip;
 
       fader.addEventListener('input', () => {
@@ -5738,6 +5792,23 @@ const Studio = (() => {
         strip.soloed = !strip.soloed;
         solo.classList.toggle('on', strip.soloed);
         applyAll();
+      });
+      fxBtn.addEventListener('click', () => {
+        const alreadyOpen = openFxId === m.id;
+        // close currently open strip
+        if (openFxId) {
+          const prevStrip = grid.querySelector(`[data-fx-strip="${openFxId}"]`);
+          if (prevStrip) prevStrip.classList.remove('open');
+          if (fxButtons[openFxId]) fxButtons[openFxId].classList.remove('on');
+          openFxId = null;
+        }
+        if (!alreadyOpen) {
+          // lazy-init FX chain on first open (initChannelFX defined in Task 5)
+          if (!strip.fx) initChannelFX(strip);
+          fxStrip.classList.add('open');
+          fxBtn.classList.add('on');
+          openFxId = m.id;
+        }
       });
     });
     // master row
