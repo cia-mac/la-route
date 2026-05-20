@@ -1,0 +1,209 @@
+<style>
+  :root {
+    --bg: #0e0c08; --panel: #181410; --panel-2: #201a12;
+    --line: #28201a; --line-2: #342a20;
+    --ink: #ddd2a8; --ink-2: #a08860; --muted: #604e38; --muted-2: #3e3028;
+    --accent: #a87030; --accent-2: #886028; --accent-3: #c89050;
+    --hot: #c04828; --ok: #6a8850;
+  }
+  body { background: var(--bg); color: var(--ink); font-family: 'Helvetica Neue', Helvetica, Arial, sans-serif; }
+
+  .q-title { font-size: 13px; letter-spacing: 0.12em; text-transform: uppercase; color: var(--ink-2); margin-bottom: 6px; }
+  .q-sub { font-size: 11px; color: var(--muted); margin-bottom: 24px; line-height: 1.6; }
+
+  /* Mixer row */
+  .mixer-mock {
+    max-width: 560px;
+    background: var(--panel);
+    border: 1px solid var(--line);
+    border-radius: 4px;
+    overflow: hidden;
+    margin-bottom: 8px;
+  }
+  .mx-row {
+    display: grid;
+    grid-template-columns: 64px 1fr 22px 22px 22px;
+    gap: 5px;
+    align-items: center;
+    height: 26px;
+    padding: 0 8px;
+    border-bottom: 1px solid var(--line);
+    font-size: 9px;
+    color: var(--ink-2);
+  }
+  .mx-row:last-child { border-bottom: none; }
+  .mx-name { font-size: 9px; color: var(--ink); display: flex; align-items: center; gap: 4px; }
+  .mx-num { color: var(--muted); font-size: 8px; }
+  .mx-bar { height: 3px; background: var(--line-2); border-radius: 1px; position: relative; }
+  .mx-bar-fill { position: absolute; top:0; left:0; height: 100%; background: var(--accent); border-radius: 1px; }
+  .mx-btn { width: 18px; height: 18px; background: var(--line-2); border-radius: 2px; display: flex; align-items: center; justify-content: center; font-size: 7px; color: var(--muted); }
+  .mx-btn.fx-on { background: var(--accent); color: var(--bg); font-size: 7px; font-weight: 700; letter-spacing: 0.04em; }
+
+  /* FX inline strip */
+  .fx-strip {
+    background: var(--panel-2);
+    border-bottom: 1px solid var(--line-2);
+    padding: 10px 12px 12px;
+  }
+  .fx-strip-inner {
+    display: flex;
+    gap: 18px;
+    align-items: flex-start;
+  }
+  .fx-block {
+    display: flex;
+    flex-direction: column;
+    gap: 7px;
+  }
+  .fx-block-title {
+    font-size: 8px;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    color: var(--accent);
+    padding-bottom: 4px;
+    border-bottom: 1px solid var(--accent-2);
+    margin-bottom: 1px;
+  }
+  .fx-knobs { display: flex; gap: 10px; align-items: flex-end; }
+  .knob-wrap { display: flex; flex-direction: column; align-items: center; gap: 3px; }
+  .knob {
+    width: 26px; height: 26px;
+    background: var(--panel);
+    border: 1.5px solid var(--accent-2);
+    border-radius: 50%;
+    position: relative;
+  }
+  .knob.active { border-color: var(--accent); }
+  .knob::after {
+    content: '';
+    position: absolute; top: 3px; left: 50%;
+    width: 1.5px; height: 8px;
+    background: var(--accent-3);
+    transform: translateX(-50%) rotate(15deg);
+    transform-origin: bottom;
+  }
+  .knob.dim { border-color: var(--muted-2); }
+  .knob.dim::after { background: var(--muted); }
+  .knob-label { font-size: 7.5px; color: var(--muted); text-transform: uppercase; letter-spacing: 0.05em; }
+
+  .fx-divider {
+    width: 1px;
+    background: var(--line);
+    align-self: stretch;
+    margin-top: 8px;
+  }
+
+  .fx-on-toggle {
+    width: 28px; height: 12px;
+    background: var(--line-2);
+    border-radius: 6px;
+    position: relative;
+    margin-bottom: 2px;
+    cursor: pointer;
+  }
+  .fx-on-toggle::after {
+    content:'';
+    position: absolute;
+    top: 2px; left: 2px;
+    width: 8px; height: 8px;
+    background: var(--muted);
+    border-radius: 50%;
+    transition: left 0.15s;
+  }
+  .fx-on-toggle.on { background: var(--accent-2); }
+  .fx-on-toggle.on::after { left: 18px; background: var(--accent); }
+
+  /* options */
+  .options-row { display: flex; gap: 12px; max-width: 560px; margin-top: 20px; }
+  .opt {
+    flex: 1; background: var(--panel); border: 1px solid var(--line);
+    border-radius: 4px; padding: 10px 12px; cursor: pointer;
+    transition: border-color 0.15s;
+  }
+  .opt:hover { border-color: var(--accent-2); }
+  .opt.selected { border-color: var(--accent); box-shadow: 0 0 0 1px var(--accent); }
+  .opt-header { display: flex; align-items: center; gap: 8px; margin-bottom: 6px; }
+  .opt-letter { width: 18px; height: 18px; background: var(--accent-2); color: var(--ink); font-size: 10px; font-weight: 700; display: flex; align-items: center; justify-content: center; border-radius: 2px; flex-shrink: 0; }
+  .opt.selected .opt-letter { background: var(--accent); }
+  .opt-name { font-size: 10px; font-weight: 600; letter-spacing: 0.07em; text-transform: uppercase; color: var(--ink); }
+  .opt-body { font-size: 10px; color: var(--muted); line-height: 1.55; }
+  .opt-body b { color: var(--ink-2); font-weight: 600; }
+  .opt-tags { display: flex; flex-wrap: wrap; gap: 4px; margin-top: 7px; }
+  .tag { font-size: 8px; letter-spacing: 0.06em; text-transform: uppercase; padding: 2px 6px; border-radius: 2px; background: var(--muted-2); color: var(--ink-2); }
+</style>
+
+<div class="q-title">What's inside the strip?</div>
+<div class="q-sub">This is what the drone channel's inline FX strip would look like when expanded.<br>Choose the effects set — or confirm the default.</div>
+
+<!-- Live mockup of the strip -->
+<div class="mixer-mock">
+  <div class="mx-row">
+    <div class="mx-name"><span class="mx-num">/01</span> drone</div>
+    <div class="mx-bar"><div class="mx-bar-fill" style="width:15%"></div></div>
+    <div class="mx-btn">M</div>
+    <div class="mx-btn">S</div>
+    <div class="mx-btn fx-on">FX</div>
+  </div>
+
+  <div class="fx-strip">
+    <div class="fx-strip-inner">
+
+      <div class="fx-block">
+        <div class="fx-block-title">reverb</div>
+        <div class="fx-knobs">
+          <div class="knob-wrap"><div class="knob active"></div><div class="knob-label">send</div></div>
+          <div class="knob-wrap"><div class="knob active"></div><div class="knob-label">size</div></div>
+          <div class="knob-wrap"><div class="knob dim"></div><div class="knob-label">damp</div></div>
+        </div>
+      </div>
+
+      <div class="fx-divider"></div>
+
+      <div class="fx-block">
+        <div class="fx-block-title">delay</div>
+        <div class="fx-knobs">
+          <div class="knob-wrap"><div class="knob dim"></div><div class="knob-label">send</div></div>
+          <div class="knob-wrap"><div class="knob dim"></div><div class="knob-label">time</div></div>
+          <div class="knob-wrap"><div class="knob dim"></div><div class="knob-label">feed</div></div>
+        </div>
+      </div>
+
+      <div class="fx-divider"></div>
+
+      <div class="fx-block">
+        <div class="fx-block-title">filter</div>
+        <div class="fx-knobs">
+          <div class="knob-wrap"><div class="knob dim"></div><div class="knob-label">lo-cut</div></div>
+          <div class="knob-wrap"><div class="knob dim"></div><div class="knob-label">hi-cut</div></div>
+        </div>
+      </div>
+
+    </div>
+  </div>
+
+  <div class="mx-row"><div class="mx-name"><span class="mx-num">/02</span> drums</div><div class="mx-bar"><div class="mx-bar-fill" style="width:70%"></div></div><div class="mx-btn">M</div><div class="mx-btn">S</div><div class="mx-btn">FX</div></div>
+  <div class="mx-row"><div class="mx-name"><span class="mx-num">/03</span> texture</div><div class="mx-bar"><div class="mx-bar-fill" style="width:40%"></div></div><div class="mx-btn">M</div><div class="mx-btn">S</div><div class="mx-btn">FX</div></div>
+</div>
+
+<!-- Effect set options -->
+<div class="options-row">
+
+  <div class="opt" data-choice="default" onclick="toggleSelect(this)">
+    <div class="opt-header"><div class="opt-letter">✓</div><div class="opt-name">Default set (above)</div></div>
+    <div class="opt-body">Reverb, delay, and a lo/hi-cut filter. <b>Shared reverb + delay buses</b> — each channel has a send knob to dial in how much goes there. Clean, minimal, very usable.</div>
+    <div class="opt-tags"><div class="tag">reverb</div><div class="tag">delay</div><div class="tag">lo-cut</div><div class="tag">hi-cut</div></div>
+  </div>
+
+  <div class="opt" data-choice="extended" onclick="toggleSelect(this)">
+    <div class="opt-header"><div class="opt-letter">+</div><div class="opt-name">Extended set</div></div>
+    <div class="opt-body">Same as default plus a <b>compressor</b> per channel (threshold + ratio) and a <b>distortion/drive</b> knob. More shaping power, slightly larger strip.</div>
+    <div class="opt-tags"><div class="tag">reverb</div><div class="tag">delay</div><div class="tag">filter</div><div class="tag">compress</div><div class="tag">drive</div></div>
+  </div>
+
+  <div class="opt" data-choice="minimal" onclick="toggleSelect(this)">
+    <div class="opt-header"><div class="opt-letter">–</div><div class="opt-name">Minimal</div></div>
+    <div class="opt-body">Just <b>reverb send + size</b> and a <b>lo-cut</b>. Strip stays very slim, one row of knobs. Fast and uncluttered — effects are a seasoning, not a feature.</div>
+    <div class="opt-tags"><div class="tag">reverb</div><div class="tag">lo-cut</div></div>
+  </div>
+
+</div>

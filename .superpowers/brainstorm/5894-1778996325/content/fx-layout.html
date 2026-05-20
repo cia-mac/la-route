@@ -1,0 +1,321 @@
+<style>
+  :root {
+    --bg: #0e0c08;
+    --panel: #181410;
+    --panel-2: #201a12;
+    --line: #28201a;
+    --line-2: #342a20;
+    --ink: #ddd2a8;
+    --ink-2: #a08860;
+    --muted: #604e38;
+    --muted-2: #3e3028;
+    --accent: #a87030;
+    --accent-2: #886028;
+    --accent-3: #c89050;
+    --hot: #c04828;
+    --ok: #6a8850;
+  }
+  .q-title {
+    font-family: 'Helvetica Neue', Helvetica, Arial, sans-serif;
+    font-size: 13px;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: var(--ink-2);
+    margin-bottom: 6px;
+  }
+  .q-sub {
+    font-family: 'Helvetica Neue', Helvetica, Arial, sans-serif;
+    font-size: 12px;
+    color: var(--muted);
+    margin-bottom: 28px;
+  }
+  .layouts {
+    display: grid;
+    grid-template-columns: 1fr 1fr 1fr;
+    gap: 18px;
+    max-width: 900px;
+  }
+  .layout-card {
+    background: var(--panel);
+    border: 1px solid var(--line);
+    border-radius: 4px;
+    padding: 0;
+    cursor: pointer;
+    transition: border-color 0.15s;
+    overflow: hidden;
+  }
+  .layout-card:hover { border-color: var(--accent-2); }
+  .layout-card.selected { border-color: var(--accent); box-shadow: 0 0 0 1px var(--accent); }
+  .card-label {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 10px 12px 8px;
+    border-bottom: 1px solid var(--line);
+  }
+  .card-letter {
+    width: 20px; height: 20px;
+    background: var(--accent-2);
+    color: var(--ink);
+    font-size: 11px;
+    font-weight: 700;
+    display: flex; align-items: center; justify-content: center;
+    border-radius: 2px;
+    flex-shrink: 0;
+  }
+  .card-name {
+    font-size: 11px;
+    font-weight: 600;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--ink);
+  }
+  .mockup-area {
+    padding: 12px;
+    background: var(--bg);
+  }
+
+  /* ── MOCKUP SHARED ATOMS ── */
+  .mx-row {
+    display: grid;
+    grid-template-columns: 52px 1fr 18px 18px;
+    gap: 4px;
+    align-items: center;
+    height: 22px;
+    padding: 0 4px;
+    border-bottom: 1px solid var(--line);
+    font-size: 9px;
+    color: var(--muted);
+  }
+  .mx-row.active { color: var(--ink); background: var(--panel-2); }
+  .mx-name { font-size: 9px; color: inherit; display: flex; align-items: center; gap: 4px; }
+  .mx-num { color: var(--muted); font-size: 8px; }
+  .mx-bar { height: 3px; background: var(--line-2); border-radius: 1px; position: relative; }
+  .mx-bar-fill { position: absolute; top:0; left:0; height: 100%; background: var(--accent); border-radius: 1px; }
+  .mx-btn { width: 14px; height: 14px; background: var(--line-2); border-radius: 1px; display: flex; align-items: center; justify-content: center; font-size: 7px; color: var(--muted); }
+  .mx-btn.fx { background: var(--accent-2); color: var(--ink); font-size: 7px; letter-spacing: 0; }
+  .mx-btn.fx.on { background: var(--accent); color: var(--bg); }
+
+  /* inline expand */
+  .fx-inline {
+    background: var(--panel-2);
+    border-bottom: 1px solid var(--accent-2);
+    padding: 6px 8px;
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 6px;
+  }
+  .fx-knob-group { display: flex; flex-direction: column; align-items: center; gap: 3px; }
+  .fx-knob { width: 20px; height: 20px; background: var(--panel); border: 1.5px solid var(--accent-2); border-radius: 50%; position: relative; }
+  .fx-knob::after { content: ''; position: absolute; top: 2px; left: 50%; width: 1.5px; height: 6px; background: var(--accent); transform: translateX(-50%) rotate(20deg); transform-origin: bottom; }
+  .fx-knob-label { font-size: 7px; color: var(--muted); text-transform: uppercase; letter-spacing: 0.06em; }
+
+  /* side panel */
+  .side-mock { display: flex; gap: 4px; }
+  .side-mixer { flex: 1; }
+  .side-panel {
+    width: 64px;
+    background: var(--panel-2);
+    border-left: 1px solid var(--accent-2);
+    padding: 6px;
+  }
+  .side-ch-label { font-size: 8px; color: var(--accent); text-transform: uppercase; letter-spacing: 0.08em; margin-bottom: 6px; }
+  .side-fx-row { display: flex; flex-direction: column; gap: 5px; }
+  .side-knob-row { display: flex; align-items: center; gap: 4px; }
+  .side-knob { width: 16px; height: 16px; background: var(--panel); border: 1.5px solid var(--accent-2); border-radius: 50%; flex-shrink: 0; }
+  .side-knob-label { font-size: 7px; color: var(--muted); }
+
+  /* bottom pad */
+  .bot-tabs { display: flex; gap: 2px; margin-bottom: 0; }
+  .bot-tab {
+    padding: 3px 8px;
+    font-size: 8px; letter-spacing: 0.06em; text-transform: uppercase;
+    background: var(--panel-2); color: var(--muted);
+    border-radius: 2px 2px 0 0;
+    border: 1px solid var(--line); border-bottom: none;
+  }
+  .bot-tab.active { background: var(--panel); color: var(--ink); border-color: var(--accent-2); }
+  .bot-pad {
+    background: var(--panel);
+    border: 1px solid var(--accent-2);
+    border-radius: 0 2px 2px 2px;
+    padding: 8px;
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 10px;
+  }
+  .bot-fx-block { display: flex; flex-direction: column; align-items: center; gap: 4px; }
+  .bot-fx-title { font-size: 7px; color: var(--accent); text-transform: uppercase; letter-spacing: 0.08em; }
+  .bot-knob-row { display: flex; gap: 6px; }
+  .bot-knob { width: 18px; height: 18px; background: var(--panel-2); border: 1.5px solid var(--accent-2); border-radius: 50%; }
+  .bot-knob-label { font-size: 6.5px; color: var(--muted); }
+
+  /* desc section */
+  .card-desc {
+    padding: 8px 12px 10px;
+    font-size: 10px;
+    color: var(--muted);
+    line-height: 1.5;
+    border-top: 1px solid var(--line);
+    background: var(--panel);
+  }
+  .card-desc b { color: var(--ink-2); font-weight: 600; }
+
+  /* selection state */
+  .layout-card.selected .card-letter { background: var(--accent); }
+</style>
+
+<div class="q-title">Effects pad layout</div>
+<div class="q-sub">How should per-channel effects be exposed? Click to select.</div>
+
+<div class="layouts">
+
+  <!-- OPTION A: Inline Expand -->
+  <div class="layout-card" data-choice="a" onclick="toggleSelect(this)">
+    <div class="card-label">
+      <div class="card-letter">A</div>
+      <div class="card-name">Inline expand</div>
+    </div>
+    <div class="mockup-area">
+      <!-- mixer rows -->
+      <div class="mx-row active">
+        <div class="mx-name"><span class="mx-num">/01</span> drone</div>
+        <div class="mx-bar"><div class="mx-bar-fill" style="width:15%"></div></div>
+        <div class="mx-btn fx on">FX</div>
+        <div class="mx-btn">▶</div>
+      </div>
+      <!-- inline fx strip -->
+      <div class="fx-inline">
+        <div class="fx-knob-group">
+          <div class="fx-knob"></div>
+          <div class="fx-knob-label">reverb</div>
+        </div>
+        <div class="fx-knob-group">
+          <div class="fx-knob" style="border-color:var(--muted-2)"></div>
+          <div class="fx-knob-label">delay</div>
+        </div>
+        <div class="fx-knob-group">
+          <div class="fx-knob" style="border-color:var(--muted-2)"></div>
+          <div class="fx-knob-label">lo-cut</div>
+        </div>
+      </div>
+      <div class="mx-row">
+        <div class="mx-name"><span class="mx-num">/02</span> drums</div>
+        <div class="mx-bar"><div class="mx-bar-fill" style="width:70%"></div></div>
+        <div class="mx-btn fx">FX</div>
+        <div class="mx-btn">▶</div>
+      </div>
+      <div class="mx-row">
+        <div class="mx-name"><span class="mx-num">/03</span> texture</div>
+        <div class="mx-bar"><div class="mx-bar-fill" style="width:40%"></div></div>
+        <div class="mx-btn fx">FX</div>
+        <div class="mx-btn">▶</div>
+      </div>
+    </div>
+    <div class="card-desc">
+      <b>FX button</b> on each channel row toggles an effects strip inline. All channels visible at once. <b>Compact</b> — stays inside the mixer grid. Click FX again to collapse.
+    </div>
+  </div>
+
+  <!-- OPTION B: Side Panel -->
+  <div class="layout-card" data-choice="b" onclick="toggleSelect(this)">
+    <div class="card-label">
+      <div class="card-letter">B</div>
+      <div class="card-name">Side panel</div>
+    </div>
+    <div class="mockup-area">
+      <div class="side-mock">
+        <div class="side-mixer">
+          <div class="mx-row active" style="background:var(--panel-2)">
+            <div class="mx-name"><span class="mx-num">/01</span> drone</div>
+            <div class="mx-bar"><div class="mx-bar-fill" style="width:15%"></div></div>
+            <div class="mx-btn fx on">FX</div>
+            <div class="mx-btn">▶</div>
+          </div>
+          <div class="mx-row">
+            <div class="mx-name"><span class="mx-num">/02</span> drums</div>
+            <div class="mx-bar"><div class="mx-bar-fill" style="width:70%"></div></div>
+            <div class="mx-btn fx">FX</div>
+            <div class="mx-btn">▶</div>
+          </div>
+          <div class="mx-row">
+            <div class="mx-name"><span class="mx-num">/03</span> texture</div>
+            <div class="mx-bar"><div class="mx-bar-fill" style="width:40%"></div></div>
+            <div class="mx-btn fx">FX</div>
+            <div class="mx-btn">▶</div>
+          </div>
+        </div>
+        <div class="side-panel">
+          <div class="side-ch-label">drone fx</div>
+          <div class="side-fx-row">
+            <div class="side-knob-row"><div class="side-knob"></div><div class="side-knob-label">reverb send</div></div>
+            <div class="side-knob-row"><div class="side-knob"></div><div class="side-knob-label">reverb size</div></div>
+            <div class="side-knob-row"><div class="side-knob" style="border-color:var(--muted-2)"></div><div class="side-knob-label">delay time</div></div>
+            <div class="side-knob-row"><div class="side-knob" style="border-color:var(--muted-2)"></div><div class="side-knob-label">delay feed</div></div>
+            <div class="side-knob-row"><div class="side-knob" style="border-color:var(--muted-2)"></div><div class="side-knob-label">lo-cut hz</div></div>
+          </div>
+        </div>
+      </div>
+    </div>
+    <div class="card-desc">
+      Clicking <b>FX</b> on a channel opens a dedicated side panel next to the mixer. <b>More room</b> for knobs and labels. One channel at a time — no clutter.
+    </div>
+  </div>
+
+  <!-- OPTION C: Bottom Pad with Tabs -->
+  <div class="layout-card" data-choice="c" onclick="toggleSelect(this)">
+    <div class="card-label">
+      <div class="card-letter">C</div>
+      <div class="card-name">Bottom pad</div>
+    </div>
+    <div class="mockup-area">
+      <!-- minimal mixer -->
+      <div class="mx-row" style="border:none; margin-bottom: 6px;">
+        <div class="mx-name"><span class="mx-num">/01</span> drone</div>
+        <div class="mx-bar"><div class="mx-bar-fill" style="width:15%"></div></div>
+        <div class="mx-btn">M</div><div class="mx-btn">▶</div>
+      </div>
+      <!-- tabs + pad -->
+      <div class="bot-tabs">
+        <div class="bot-tab active">drone</div>
+        <div class="bot-tab">drums</div>
+        <div class="bot-tab">texture</div>
+        <div class="bot-tab">didge</div>
+      </div>
+      <div class="bot-pad">
+        <div class="bot-fx-block">
+          <div class="bot-fx-title">reverb</div>
+          <div class="bot-knob-row">
+            <div style="display:flex;flex-direction:column;align-items:center;gap:2px"><div class="bot-knob"></div><div class="bot-knob-label">send</div></div>
+            <div style="display:flex;flex-direction:column;align-items:center;gap:2px"><div class="bot-knob"></div><div class="bot-knob-label">size</div></div>
+          </div>
+        </div>
+        <div class="bot-fx-block">
+          <div class="bot-fx-title">delay</div>
+          <div class="bot-knob-row">
+            <div style="display:flex;flex-direction:column;align-items:center;gap:2px"><div class="bot-knob" style="border-color:var(--muted-2)"></div><div class="bot-knob-label">time</div></div>
+            <div style="display:flex;flex-direction:column;align-items:center;gap:2px"><div class="bot-knob" style="border-color:var(--muted-2)"></div><div class="bot-knob-label">feed</div></div>
+          </div>
+        </div>
+        <div class="bot-fx-block">
+          <div class="bot-fx-title">filter</div>
+          <div class="bot-knob-row">
+            <div style="display:flex;flex-direction:column;align-items:center;gap:2px"><div class="bot-knob" style="border-color:var(--muted-2)"></div><div class="bot-knob-label">lo-cut</div></div>
+            <div style="display:flex;flex-direction:column;align-items:center;gap:2px"><div class="bot-knob" style="border-color:var(--muted-2)"></div><div class="bot-knob-label">hi-cut</div></div>
+          </div>
+        </div>
+        <div class="bot-fx-block">
+          <div class="bot-fx-title">compress</div>
+          <div class="bot-knob-row">
+            <div style="display:flex;flex-direction:column;align-items:center;gap:2px"><div class="bot-knob" style="border-color:var(--muted-2)"></div><div class="bot-knob-label">thresh</div></div>
+            <div style="display:flex;flex-direction:column;align-items:center;gap:2px"><div class="bot-knob" style="border-color:var(--muted-2)"></div><div class="bot-knob-label">ratio</div></div>
+          </div>
+        </div>
+      </div>
+    </div>
+    <div class="card-desc">
+      A <b>separate FX pad section</b> below the mixer, with channel tabs across the top. Most space for controls. Feels like a proper insert rack — each channel gets the same effect set.
+    </div>
+  </div>
+
+</div>

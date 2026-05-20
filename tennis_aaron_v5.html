@@ -1,0 +1,1141 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>tennis aaron v5 studio</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<style>
+  :root{
+    --bg:#15110d; --bg2:#1c1813; --ink:#efe6d2; --muted:#7e756a;
+    --line:#2a241d; --accent:#d8a25b; --hit:#cf6b3b; --pad:#7a9aa6;
+  }
+  *{box-sizing:border-box}
+  html,body{margin:0;background:var(--bg);color:var(--ink);
+    font-family:ui-monospace,Menlo,Consolas,monospace;font-size:13px;line-height:1.45}
+  h1{font-family:Georgia,serif;font-weight:400;font-size:22px;letter-spacing:.04em;
+    margin:0 0 4px 0}
+  h2{font-family:Georgia,serif;font-weight:400;font-size:15px;
+    color:var(--muted);text-transform:uppercase;letter-spacing:.14em;
+    margin:18px 0 8px 0}
+  .wrap{max-width:1240px;margin:0 auto;padding:24px}
+  .hdr{display:flex;align-items:baseline;gap:16px;border-bottom:1px solid var(--line);
+    padding-bottom:14px;margin-bottom:18px}
+  .hdr .sub{color:var(--muted);font-size:12px}
+  .panel{background:var(--bg2);border:1px solid var(--line);padding:14px 16px;margin-bottom:14px}
+  button{font:inherit;background:#221c15;color:var(--ink);border:1px solid var(--line);
+    padding:6px 10px;cursor:pointer;letter-spacing:.04em}
+  button:hover{background:#2c241b}
+  button.primary{background:var(--accent);color:#1a140d;border-color:var(--accent);font-weight:600}
+  button.on{background:var(--hit);color:#1a140d;border-color:var(--hit)}
+  button.rec.on{background:#b33;color:#fff;border-color:#b33}
+  select,input[type=number]{font:inherit;background:#1a1510;color:var(--ink);
+    border:1px solid var(--line);padding:5px 8px}
+  label.lbl{color:var(--muted);font-size:11px;text-transform:uppercase;letter-spacing:.12em;
+    margin-right:6px}
+  .row{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+  .transport{display:flex;align-items:center;gap:14px;flex-wrap:wrap}
+  .meter{font-variant-numeric:tabular-nums;color:var(--muted)}
+  .track{display:flex;flex-direction:column;gap:8px;padding:10px 0;
+    border-bottom:1px solid var(--line)}
+  .track:last-child{border-bottom:0}
+  .track-head{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+  .track-head .name{font-family:Georgia,serif;font-size:14px;letter-spacing:.06em;
+    width:110px;flex:0 0 auto}
+  .track-head select{flex:1 1 180px;min-width:0}
+  .track-head .gain-fader{width:90px;flex:0 0 auto}
+  .steps{display:grid;grid-template-columns:repeat(16,1fr);gap:4px;width:100%}
+  .step{height:28px;background:#1a1510;border:1px solid #2a241d;cursor:pointer;
+    border-radius:2px}
+  .step.on{background:var(--hit);border-color:var(--hit)}
+  .step.beat{border-left:2px solid #4a3e2e}
+  .step.cursor{outline:1px solid var(--accent);outline-offset:-1px}
+  .pad-keys{display:flex;gap:6px;flex-wrap:wrap}
+  .pad-keys button.on{background:var(--pad);color:#1a140d;border-color:var(--pad)}
+  .lead-grid{display:grid;grid-template-columns:repeat(16,1fr);gap:4px;width:100%;
+    margin-top:8px}
+  .lead-cell{height:36px;background:#1a1510;border:1px solid #2a241d;cursor:pointer;
+    display:flex;align-items:center;justify-content:center;font-size:12px;
+    color:var(--muted);border-radius:2px;font-variant-numeric:tabular-nums}
+  .lead-cell.beat{border-left:2px solid #4a3e2e}
+  .lead-cell.on{background:#5b8a98;color:#0e1418;border-color:#5b8a98;font-weight:600}
+  .lead-cell.cursor{outline:1px solid var(--accent);outline-offset:-1px}
+  .lead-cell.disabled{opacity:0.35}
+  .fx-grid{display:grid;grid-template-columns:120px 1fr 1fr 1fr 1fr;gap:14px;align-items:center}
+  .fx-grid > .fx-label{color:var(--muted);text-transform:uppercase;font-size:11px;
+    letter-spacing:.12em;text-align:right}
+  .fx-grid > .fx-cell{display:flex;flex-direction:column;gap:3px}
+  .fx-grid > .fx-cell label{color:var(--muted);font-size:10px;text-transform:uppercase;
+    letter-spacing:.1em}
+  .mixer{display:grid;grid-template-columns:90px 1fr 70px 70px 60px;gap:8px;
+    align-items:center;padding:6px 0;border-bottom:1px solid var(--line)}
+  .mixer:last-child{border-bottom:0}
+  .mixer .ch-name{font-family:Georgia,serif;font-size:13px;letter-spacing:.05em}
+  .mixer .ch-fader{width:100%}
+  .mixer .send-label{font-size:10px;color:var(--muted);text-transform:uppercase;
+    letter-spacing:.1em;text-align:right}
+  .mixer-head{display:grid;grid-template-columns:90px 1fr 70px 70px 60px;gap:8px;
+    color:var(--muted);font-size:10px;text-transform:uppercase;letter-spacing:.12em;
+    padding-bottom:4px;border-bottom:1px solid var(--line)}
+  .arp-row{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-top:8px;
+    padding-top:8px;border-top:1px solid var(--line)}
+  .help{color:var(--muted);font-size:11px;line-height:1.6;margin-top:6px}
+  .gain-fader{width:80px}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <div class="hdr">
+    <h1>tennis aaron</h1>
+    <span class="sub">v5 / 108 BPM / 200 samples / fx + arp + mixer</span>
+  </div>
+
+  <div class="panel">
+    <div class="transport">
+      <button id="playBtn" class="primary">play</button>
+      <button id="recBtn" class="rec">record</button>
+      <button id="dlBtn" disabled>save mp3</button>
+      <label class="lbl">bpm</label>
+      <input type="number" id="bpm" value="108" min="60" max="160" step="1" style="width:60px">
+      <label class="lbl">master</label>
+      <input type="range" id="masterVol" min="0" max="1" step="0.01" value="0.78" class="gain-fader">
+      <span class="meter" id="posMeter">step 1 / 16</span>
+      <span class="meter" id="recMeter"></span>
+    </div>
+    <div class="row" style="margin-top:10px">
+      <label class="lbl">pattern</label>
+      <button data-preset="drift">drift</button>
+      <button data-preset="lounge">lounge</button>
+      <button data-preset="bossa">bossa</button>
+      <button data-preset="intro">intro</button>
+      <button data-preset="pulse">aaron pulse</button>
+      <button data-preset="march">march</button>
+      <button data-preset="build">build</button>
+      <button data-preset="rally">rally</button>
+      <button data-preset="dub">dub</button>
+      <button data-preset="outro">outro</button>
+      <button data-preset="clear">clear</button>
+    </div>
+  </div>
+
+  <h2>tennis percussion</h2>
+  <div class="panel" id="trackPanel">
+    <div class="help">Each track plays one sample from your Ojai mine. Click a step to toggle. Use the dropdown to swap samples. ▶ previews the selected sample.</div>
+  </div>
+
+  <h2>master fx</h2>
+  <div class="panel">
+    <div class="fx-grid">
+      <div class="fx-label">delay</div>
+      <div class="fx-cell"><label>time (beats)</label>
+        <select id="dlyTime">
+          <option value="0.0625">1/16</option>
+          <option value="0.125">1/8</option>
+          <option value="0.1875" selected>dotted 1/8</option>
+          <option value="0.25">1/4</option>
+          <option value="0.375">dotted 1/4</option>
+          <option value="0.5">1/2</option>
+        </select>
+      </div>
+      <div class="fx-cell"><label>feedback</label>
+        <input type="range" id="dlyFb" min="0" max="0.85" step="0.01" value="0.42">
+      </div>
+      <div class="fx-cell"><label>dampening</label>
+        <input type="range" id="dlyDamp" min="400" max="8000" step="10" value="3200">
+      </div>
+      <div class="fx-cell"><label>wet</label>
+        <input type="range" id="dlyWet" min="0" max="1" step="0.01" value="0.55">
+      </div>
+
+      <div class="fx-label">reverb</div>
+      <div class="fx-cell"><label>size (sec)</label>
+        <select id="rvSize">
+          <option value="1.4">small (1.4)</option>
+          <option value="2.6" selected>medium (2.6)</option>
+          <option value="4.0">large (4.0)</option>
+          <option value="6.0">hall (6.0)</option>
+        </select>
+      </div>
+      <div class="fx-cell"><label>decay shape</label>
+        <input type="range" id="rvDecay" min="1.2" max="4.0" step="0.05" value="2.2">
+      </div>
+      <div class="fx-cell"><label>tone</label>
+        <input type="range" id="rvTone" min="600" max="8000" step="10" value="4000">
+      </div>
+      <div class="fx-cell"><label>wet</label>
+        <input type="range" id="rvWet" min="0" max="1" step="0.01" value="0.65">
+      </div>
+    </div>
+    <div class="help">Per-channel delay and reverb amounts are set in the mixer below. Time syncs to BPM.</div>
+  </div>
+
+  <h2>pad</h2>
+  <div class="panel">
+    <div class="row">
+      <label class="lbl">on/off</label>
+      <button id="padOn" class="on">on</button>
+      <label class="lbl">root</label>
+      <select id="padRoot">
+        <option value="65.41">C2</option>
+        <option value="73.42">D2</option>
+        <option value="82.41">E2</option>
+        <option value="87.31" selected>F2</option>
+        <option value="98.00">G2</option>
+        <option value="110.00">A2</option>
+      </select>
+      <label class="lbl">chord</label>
+      <select id="padChord">
+        <option value="maj7">maj7 (warm)</option>
+        <option value="add9" selected>add9 (summer)</option>
+        <option value="sus2">sus2 (open)</option>
+        <option value="min9">min9 (kalkbrenner)</option>
+        <option value="maj6">maj6 (lounge)</option>
+      </select>
+      <label class="lbl">level</label>
+      <input type="range" id="padLevel" min="0" max="0.8" step="0.01" value="0.38" class="gain-fader">
+      <label class="lbl">brightness</label>
+      <input type="range" id="padBright" min="200" max="3500" step="10" value="700" class="gain-fader">
+      <label class="lbl">reverb</label>
+      <input type="range" id="padVerb" min="0" max="0.9" step="0.01" value="0.62" class="gain-fader">
+    </div>
+    <div class="help">Pad is harmonic foundation. Lead synth sits on top of it. Pad chord determines the scale the lead is locked to.</div>
+  </div>
+
+  <h2>lead synth (melody)</h2>
+  <div class="panel">
+    <div class="row">
+      <label class="lbl">on/off</label>
+      <button id="leadOn" class="on">on</button>
+      <label class="lbl">voice</label>
+      <select id="leadVoice">
+        <option value="rhodes" selected>rhodes (lounge)</option>
+        <option value="pluck">pluck (bossa)</option>
+        <option value="stab">stab (aaron)</option>
+        <option value="bell">bell (chime)</option>
+      </select>
+      <label class="lbl">motif</label>
+      <select id="leadMotif">
+        <optgroup label="lounge / bossanova">
+          <option value="ipanema" selected>ipanema (long held)</option>
+          <option value="bossa_clave">bossa clave</option>
+          <option value="cafe_drift">café drift</option>
+          <option value="lounge_sip">lounge sip</option>
+          <option value="rhodes_arp">rhodes arpeggio</option>
+          <option value="moonglow">moonglow</option>
+          <option value="after_hours">after hours</option>
+          <option value="blue_note">blue note</option>
+        </optgroup>
+        <optgroup label="aaron / techno">
+          <option value="aaron_stab">aaron stab</option>
+          <option value="rising_hook">rising hook</option>
+          <option value="two_note">two-note pulse</option>
+          <option value="summer_arp">summer arp</option>
+          <option value="call_resp">call &amp; response</option>
+          <option value="minimal">minimal stab</option>
+          <option value="descending">descending</option>
+        </optgroup>
+        <option value="empty">empty (write your own)</option>
+      </select>
+      <label class="lbl">octave</label>
+      <select id="leadOctave">
+        <option value="-1">-1</option>
+        <option value="0" selected>0</option>
+        <option value="1">+1</option>
+        <option value="2">+2</option>
+      </select>
+      <label class="lbl">level</label>
+      <input type="range" id="leadLevel" min="0" max="0.6" step="0.01" value="0.26" class="gain-fader">
+      <label class="lbl">brightness</label>
+      <input type="range" id="leadBright" min="200" max="6000" step="10" value="1100" class="gain-fader">
+      <label class="lbl">decay</label>
+      <input type="range" id="leadDecay" min="0.05" max="2.6" step="0.01" value="1.1" class="gain-fader">
+      <label class="lbl">reverb</label>
+      <input type="range" id="leadVerb" min="0" max="0.9" step="0.01" value="0.62" class="gain-fader">
+    </div>
+    <div class="lead-grid" id="leadGrid"></div>
+    <div class="arp-row">
+      <label class="lbl">arp</label>
+      <button id="arpOn">off</button>
+      <label class="lbl">rate</label>
+      <select id="arpRate">
+        <option value="1">1/16</option>
+        <option value="2" selected>1/8</option>
+        <option value="3">dotted 1/8</option>
+        <option value="4">1/4</option>
+      </select>
+      <label class="lbl">pattern</label>
+      <select id="arpPattern">
+        <option value="up" selected>up</option>
+        <option value="down">down</option>
+        <option value="updown">up-down</option>
+        <option value="random">random</option>
+        <option value="chord">chord (all)</option>
+        <option value="thirds">thirds</option>
+      </select>
+      <label class="lbl">range</label>
+      <select id="arpRange">
+        <option value="1" selected>1 oct</option>
+        <option value="2">2 oct</option>
+        <option value="3">3 oct</option>
+      </select>
+      <label class="lbl">gate</label>
+      <input type="range" id="arpGate" min="0.1" max="1.6" step="0.05" value="0.6" class="gain-fader">
+    </div>
+    <div class="help">
+      Each cell is a step. Click to cycle: rest → 1 → 8. Right-click clears. Scale is locked to the pad's chord (major or minor pentatonic).
+      <br><b>Arp:</b> when on, the grid is ignored — notes are auto-generated from the current pad chord, at the chosen rate / pattern / octave range. Switch arp off to return to manual melody.
+    </div>
+  </div>
+
+  <h2>mixer</h2>
+  <div class="panel" id="mixerPanel">
+    <div class="mixer-head">
+      <div>channel</div><div>level</div><div>delay</div><div>verb</div><div></div>
+    </div>
+  </div>
+
+  <div class="panel">
+    <div class="help">
+      <b>How to record a track:</b> hit <b>play</b>, let pad swell in (4 seconds), hit <b>record</b>.
+      Switch pattern preset (sparse → dense → sparse) and motif (empty → aaron stab → call &amp; response → empty) mid-take for arrangement.
+      Change pad root halfway through for a key change. Hit <b>record</b> to stop, then <b>save mp3</b>.
+      File downloads as <code>tennis-aaron-{timestamp}.mp3</code>.
+      <br>
+      <b>Pick your best samples:</b> use each track's dropdown. Sharp transients = kick / racket. Soft ticks = bounce / shoe. Long murmurs = ambient / crowd swell.
+    </div>
+  </div>
+
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/lamejs@1.2.0/lame.min.js"></script>
+<script>
+'use strict';
+
+// ---------- audio context + master fx ----------
+const AC = new (window.AudioContext || window.webkitAudioContext)();
+const master = AC.createGain();
+master.gain.value = 0.78;
+const recordTap = AC.createGain();
+recordTap.gain.value = 1.0;
+master.connect(recordTap);
+recordTap.connect(AC.destination);
+
+function makeImpulse(seconds, decay){
+  const len = Math.floor(AC.sampleRate * seconds);
+  const buf = AC.createBuffer(2, len, AC.sampleRate);
+  for (let ch=0; ch<2; ch++){
+    const d = buf.getChannelData(ch);
+    for (let i=0; i<len; i++){
+      d[i] = (Math.random()*2-1) * Math.pow(1 - i/len, decay);
+    }
+  }
+  return buf;
+}
+
+// master reverb — tunable size + tone + decay shape + wet
+const reverb = AC.createConvolver();
+reverb.buffer = makeImpulse(2.6, 2.2);
+const reverbTone = AC.createBiquadFilter();
+reverbTone.type = 'lowpass';
+reverbTone.frequency.value = 4000;
+reverbTone.Q.value = 0.5;
+const reverbReturn = AC.createGain();
+reverbReturn.gain.value = 0.65;
+reverb.connect(reverbTone);
+reverbTone.connect(reverbReturn);
+reverbReturn.connect(master);
+// kept as `reverb` for backwards compatibility with pad/lead code
+
+// master delay — DelayNode + feedback gain (with damp filter in loop) + wet
+const dly = AC.createDelay(2.0);
+const dlyTimeSec = 0.27;  // recalculated from BPM at update
+dly.delayTime.value = dlyTimeSec;
+const dlyFb = AC.createGain();
+dlyFb.gain.value = 0.42;
+const dlyDamp = AC.createBiquadFilter();
+dlyDamp.type = 'lowpass';
+dlyDamp.frequency.value = 3200;
+dlyDamp.Q.value = 0.3;
+const dlyReturn = AC.createGain();
+dlyReturn.gain.value = 0.55;
+// feedback loop: dly -> damp -> fb -> dly
+dly.connect(dlyDamp);
+dlyDamp.connect(dlyFb);
+dlyFb.connect(dly);
+// wet to master
+dly.connect(dlyReturn);
+dlyReturn.connect(master);
+// expose `delayBus` as the input fans should target
+const delayBus = AC.createGain();
+delayBus.gain.value = 1;
+delayBus.connect(dly);
+
+// ---------- sample bank ----------
+const SAMPLES_DIR = 'samples/tennis/hits/';
+const sampleBuffers = {}; // name -> AudioBuffer
+let sampleNames = [];
+
+async function loadManifest(){
+  const r = await fetch('samples/tennis/manifest.json');
+  sampleNames = await r.json();
+}
+async function loadSample(name){
+  if (sampleBuffers[name]) return sampleBuffers[name];
+  const r = await fetch(SAMPLES_DIR + name);
+  const ab = await r.arrayBuffer();
+  const buf = await AC.decodeAudioData(ab);
+  sampleBuffers[name] = buf;
+  return buf;
+}
+
+function playSample(name, when, gain, pitch, track){
+  const buf = sampleBuffers[name];
+  if (!buf) return;
+  const src = AC.createBufferSource();
+  src.buffer = buf;
+  src.playbackRate.value = pitch || 1;
+  const g = AC.createGain();
+  g.gain.value = gain;
+  src.connect(g);
+  // route to track bus if provided; bus fans out to dry + sends.
+  // for preview / orphan plays, fall back to master + reverb.
+  if (track && track.bus){
+    g.connect(track.bus);
+  } else {
+    g.connect(master);
+    const s = AC.createGain();
+    s.gain.value = gain * 0.18;
+    g.connect(s);
+    s.connect(reverb);
+  }
+  src.start(when);
+}
+
+// ---------- tracks ----------
+const trackDefs = [
+  { id:'kick',   name:'ball hit',     defaultIdx: 0,  gain:0.62, pitch:1.0,
+    pattern:[1,0,0,0, 1,0,0,0, 1,0,0,0, 1,0,0,0] },
+  { id:'snare',  name:'racket frame', defaultIdx: 6,  gain:0.38, pitch:1.0,
+    pattern:[0,0,0,0, 0,0,0,0, 1,0,0,0, 0,0,0,0] },
+  { id:'hat',    name:'court bounce', defaultIdx: 18, gain:0.30, pitch:1.2,
+    pattern:[0,0,0,0, 0,0,1,0, 0,0,0,0, 0,0,1,0] },
+  { id:'shoe',   name:'shoe squeak',  defaultIdx: 30, gain:0.28, pitch:1.5,
+    pattern:[0,0,0,0, 0,0,0,0, 0,0,0,0, 0,0,0,1] },
+  { id:'crowd',  name:'crowd swell',  defaultIdx: 55, gain:0.20, pitch:0.7,
+    pattern:[0,0,0,0, 0,0,0,0, 0,0,0,0, 0,0,0,0] },
+  { id:'amb',    name:'ambient',      defaultIdx: 40, gain:0.22, pitch:0.5,
+    pattern:[1,0,0,0, 0,0,0,0, 0,0,0,0, 0,0,0,0] },
+];
+
+const tracks = trackDefs.map(d => {
+  const bus = AC.createGain();      bus.gain.value = 1.0;
+  const delaySend = AC.createGain(); delaySend.gain.value = 0.0;
+  const verbSend  = AC.createGain(); verbSend.gain.value  = 0.15;
+  bus.connect(master);
+  bus.connect(delaySend);
+  delaySend.connect(delayBus);
+  bus.connect(verbSend);
+  verbSend.connect(reverb);
+  return {
+    id:d.id, name:d.name, sampleName:null,
+    gain:d.gain, pitch:d.pitch, muted:false,
+    pattern:d.pattern.slice(),
+    bus, delaySend, verbSend,
+  };
+});
+
+// ---------- UI build ----------
+function buildTracks(){
+  const panel = document.getElementById('trackPanel');
+  tracks.forEach((t, ti) => {
+    const row = document.createElement('div');
+    row.className = 'track';
+
+    const head = document.createElement('div');
+    head.className = 'track-head';
+    row.appendChild(head);
+
+    const nm = document.createElement('div');
+    nm.className = 'name';
+    nm.textContent = t.name;
+    head.appendChild(nm);
+
+    const sel = document.createElement('select');
+    sampleNames.forEach((n, idx) => {
+      const o = document.createElement('option');
+      o.value = n;
+      o.textContent = n.replace('.wav','');
+      sel.appendChild(o);
+    });
+    const initIdx = Math.min(trackDefs[ti].defaultIdx, sampleNames.length-1);
+    sel.selectedIndex = initIdx;
+    t.sampleName = sampleNames[initIdx];
+    loadSample(t.sampleName);
+    sel.addEventListener('change', async () => {
+      t.sampleName = sel.value;
+      await loadSample(t.sampleName);
+    });
+    head.appendChild(sel);
+
+    const previewBtn = document.createElement('button');
+    previewBtn.textContent = '▶ preview';
+    previewBtn.addEventListener('click', async () => {
+      await loadSample(t.sampleName);
+      playSample(t.sampleName, AC.currentTime + 0.02, t.gain, t.pitch, t);
+    });
+    head.appendChild(previewBtn);
+
+    const gainSlider = document.createElement('input');
+    gainSlider.type = 'range';
+    gainSlider.min = 0; gainSlider.max = 1.4; gainSlider.step = 0.01;
+    gainSlider.value = t.gain;
+    gainSlider.className = 'gain-fader';
+    gainSlider.addEventListener('input', () => { t.gain = parseFloat(gainSlider.value); });
+    head.appendChild(gainSlider);
+
+    const muteBtn = document.createElement('button');
+    muteBtn.textContent = 'mute';
+    muteBtn.addEventListener('click', () => {
+      t.muted = !t.muted;
+      muteBtn.classList.toggle('on', t.muted);
+    });
+    head.appendChild(muteBtn);
+
+    const steps = document.createElement('div');
+    steps.className = 'steps';
+    t._stepEls = [];
+    for (let i=0; i<16; i++){
+      const s = document.createElement('div');
+      s.className = 'step' + (i%4===0 ? ' beat' : '') + (t.pattern[i] ? ' on' : '');
+      s.addEventListener('click', () => {
+        t.pattern[i] = t.pattern[i] ? 0 : 1;
+        s.classList.toggle('on', !!t.pattern[i]);
+      });
+      steps.appendChild(s);
+      t._stepEls.push(s);
+    }
+    row.appendChild(steps);
+
+    panel.appendChild(row);
+  });
+}
+
+function refreshStepUI(){
+  tracks.forEach(t => {
+    t._stepEls.forEach((el, i) => {
+      el.classList.toggle('on', !!t.pattern[i]);
+    });
+  });
+}
+
+// ---------- patterns ----------
+// pattern preset rows are in trackDefs order:
+// 0 kick / 1 snare / 2 hat / 3 shoe / 4 crowd / 5 amb
+const PRESETS = {
+  drift: [ // pad-only wash, zero percussion
+    [0,0,0,0, 0,0,0,0, 0,0,0,0, 0,0,0,0],
+    [0,0,0,0, 0,0,0,0, 0,0,0,0, 0,0,0,0],
+    [0,0,0,0, 0,0,0,0, 0,0,0,0, 0,0,0,0],
+    [0,0,0,0, 0,0,0,0, 0,0,0,0, 0,0,0,0],
+    [1,0,0,0, 0,0,0,0, 0,0,0,0, 0,0,0,0], // crowd swell on bar start
+    [1,0,0,0, 0,0,0,0, 0,0,0,0, 0,0,0,0],
+  ],
+  bossa: [ // half-time bossa rhythm — clave-style syncopation
+    [1,0,0,0, 0,0,0,0, 1,0,0,0, 0,0,0,0],
+    [0,0,0,0, 0,0,0,0, 0,0,0,0, 0,0,0,0],
+    [0,0,1,0, 0,0,1,0, 0,0,1,0, 0,0,1,0],
+    [0,0,0,1, 0,1,0,0, 0,0,0,1, 0,1,0,0],
+    [1,0,0,0, 0,0,0,0, 0,0,0,0, 0,0,0,0],
+    [1,0,0,0, 0,0,0,0, 0,0,0,0, 0,0,0,0],
+  ],
+  lounge: [ // truly minimal — one kick per bar, soft hat, lots of pad room
+    [1,0,0,0, 0,0,0,0, 0,0,0,0, 0,0,0,0],
+    [0,0,0,0, 0,0,0,0, 0,0,0,0, 0,0,0,0],
+    [0,0,0,0, 0,1,0,0, 0,0,0,0, 0,1,0,0],
+    [0,0,0,0, 0,0,0,0, 0,0,0,0, 0,0,0,1],
+    [1,0,0,0, 0,0,0,0, 0,0,0,0, 0,0,0,0],
+    [1,0,0,0, 0,0,0,0, 0,0,0,0, 0,0,0,0],
+  ],
+  intro: [ // distant kick, occasional bounce, crowd in distance
+    [1,0,0,0, 0,0,0,0, 0,0,0,0, 0,0,0,0],
+    [0,0,0,0, 0,0,0,0, 0,0,0,0, 0,0,0,0],
+    [0,0,0,0, 0,0,0,0, 0,0,0,0, 0,0,1,0],
+    [0,0,0,0, 0,0,0,0, 0,0,0,0, 0,0,0,0],
+    [1,0,0,0, 0,0,0,0, 0,0,0,0, 0,0,0,0],
+    [1,0,0,0, 0,0,0,0, 0,0,0,0, 0,0,0,0],
+  ],
+  pulse: [ // aaron-shape sparse
+    [1,0,0,0, 1,0,0,0, 1,0,0,0, 1,0,0,0],
+    [0,0,0,0, 0,0,0,0, 1,0,0,0, 0,0,0,0],
+    [0,0,0,0, 0,0,1,0, 0,0,0,0, 0,0,1,0],
+    [0,0,0,0, 0,0,0,0, 0,0,0,0, 0,0,0,1],
+    [0,0,0,0, 0,0,0,0, 0,0,0,0, 0,0,0,0],
+    [1,0,0,0, 0,0,0,0, 0,0,0,0, 0,0,0,0],
+  ],
+  march: [ // half-time syncopated walk
+    [1,0,0,0, 0,0,0,0, 1,0,0,0, 0,0,1,0],
+    [0,0,0,0, 0,0,0,0, 1,0,0,0, 0,0,0,0],
+    [0,0,1,0, 0,0,1,0, 0,0,1,0, 0,0,1,0],
+    [0,0,0,0, 0,0,0,1, 0,0,0,0, 0,0,0,1],
+    [0,0,0,0, 0,0,0,0, 0,0,0,0, 0,0,0,0],
+    [1,0,0,0, 0,0,0,0, 0,0,0,0, 0,0,0,0],
+  ],
+  build: [ // gathering energy, still ambient
+    [1,0,0,0, 1,0,0,0, 1,0,0,0, 1,0,0,0],
+    [0,0,0,0, 1,0,0,0, 0,0,0,0, 1,0,0,0],
+    [0,0,1,0, 0,0,1,0, 0,0,1,0, 0,0,1,0],
+    [0,0,0,0, 0,0,0,1, 0,0,0,0, 0,0,0,1],
+    [0,0,0,0, 0,0,0,0, 1,0,0,0, 0,0,0,0],
+    [1,0,0,0, 0,0,0,0, 1,0,0,0, 0,0,0,0],
+  ],
+  rally: [ // dense — full match in flow, 16ths bounce
+    [1,0,0,0, 1,0,0,0, 1,0,0,0, 1,0,0,0],
+    [0,0,0,0, 1,0,0,1, 0,0,0,0, 1,0,1,0],
+    [1,0,1,1, 0,1,1,0, 1,0,1,1, 0,1,1,0],
+    [0,0,0,1, 0,1,0,0, 0,0,0,1, 0,1,0,0],
+    [1,0,0,0, 0,0,0,0, 0,0,0,0, 0,0,0,0],
+    [1,0,0,0, 0,0,0,0, 1,0,0,0, 0,0,0,0],
+  ],
+  dub: [ // half-time dub feel — sparse kick + lots of swell + delay-ish offsets
+    [1,0,0,0, 0,0,0,0, 0,0,0,0, 1,0,0,0],
+    [0,0,0,0, 0,0,0,0, 1,0,0,0, 0,0,0,0],
+    [0,0,0,0, 0,0,1,0, 0,0,0,0, 0,0,0,0],
+    [0,0,0,0, 0,0,0,0, 0,0,0,1, 0,0,0,0],
+    [1,0,0,0, 0,0,0,0, 1,0,0,0, 0,0,0,0],
+    [1,0,0,0, 0,0,0,0, 0,0,0,0, 0,0,0,0],
+  ],
+  outro: [ // decay back into drift
+    [1,0,0,0, 0,0,0,0, 0,0,0,0, 0,0,0,0],
+    [0,0,0,0, 0,0,0,0, 0,0,0,0, 0,0,0,0],
+    [0,0,0,0, 0,0,0,0, 0,0,0,0, 0,0,1,0],
+    [0,0,0,0, 0,0,0,0, 0,0,0,0, 0,0,0,0],
+    [1,0,0,0, 0,0,0,0, 0,0,0,0, 0,0,0,0],
+    [1,0,0,0, 0,0,0,0, 0,0,0,0, 0,0,0,0],
+  ],
+  clear: [
+    [0,0,0,0, 0,0,0,0, 0,0,0,0, 0,0,0,0],
+    [0,0,0,0, 0,0,0,0, 0,0,0,0, 0,0,0,0],
+    [0,0,0,0, 0,0,0,0, 0,0,0,0, 0,0,0,0],
+    [0,0,0,0, 0,0,0,0, 0,0,0,0, 0,0,0,0],
+    [0,0,0,0, 0,0,0,0, 0,0,0,0, 0,0,0,0],
+    [0,0,0,0, 0,0,0,0, 0,0,0,0, 0,0,0,0],
+  ],
+};
+
+function applyPreset(name){
+  const p = PRESETS[name];
+  if (!p) return;
+  tracks.forEach((t, i) => { t.pattern = p[i].slice(); });
+  refreshStepUI();
+}
+
+// ---------- pad synth ----------
+const pad = {
+  on: true,
+  voices: [],
+  bus: AC.createGain(),
+  filter: AC.createBiquadFilter(),
+};
+pad.bus.gain.value = 0.38;
+pad.filter.type = 'lowpass';
+pad.filter.frequency.value = 700;
+pad.filter.Q.value = 0.6;
+pad.bus.connect(pad.filter);
+pad.filter.connect(master);
+const padVerbSend = AC.createGain();
+padVerbSend.gain.value = 0.62;
+pad.filter.connect(padVerbSend);
+padVerbSend.connect(reverb);
+const padDelaySend = AC.createGain();
+padDelaySend.gain.value = 0.0;
+pad.filter.connect(padDelaySend);
+padDelaySend.connect(delayBus);
+
+const CHORDS = {
+  // intervals in semitones above root, with octave on top
+  maj7: [0, 7, 11, 16, 19],
+  add9: [0, 7, 14, 16, 19],
+  sus2: [0, 7, 14, 19, 24],
+  min9: [0, 7, 10, 14, 19],
+  maj6: [0, 7, 9, 16, 19],
+};
+
+function stopPadVoices(){
+  pad.voices.forEach(v => {
+    const t = AC.currentTime;
+    v.g.gain.cancelScheduledValues(t);
+    v.g.gain.setValueAtTime(v.g.gain.value, t);
+    v.g.gain.linearRampToValueAtTime(0, t + 1.6);
+    v.osc1.stop(t + 1.7);
+    v.osc2.stop(t + 1.7);
+  });
+  pad.voices = [];
+}
+
+function startPadVoices(){
+  stopPadVoices();
+  const root = parseFloat(document.getElementById('padRoot').value);
+  const chordName = document.getElementById('padChord').value;
+  const intervals = CHORDS[chordName] || CHORDS.add9;
+  const t = AC.currentTime;
+  intervals.forEach((semi, idx) => {
+    const freq = root * Math.pow(2, semi/12);
+    const osc1 = AC.createOscillator();
+    osc1.type = 'sawtooth';
+    osc1.frequency.value = freq;
+    const osc2 = AC.createOscillator();
+    osc2.type = 'sine';
+    osc2.frequency.value = freq * 2;
+    osc2.detune.value = (idx%2 ? 6 : -6);
+    const g = AC.createGain();
+    g.gain.value = 0;
+    osc1.connect(g);
+    osc2.connect(g);
+    const voiceGain = 0.24 / Math.sqrt(intervals.length);
+    g.gain.linearRampToValueAtTime(voiceGain, t + 4.0 + idx*0.25);
+    g.connect(pad.bus);
+    osc1.start(t);
+    osc2.start(t);
+    pad.voices.push({osc1, osc2, g});
+  });
+}
+
+// ---------- lead synth ----------
+const lead = {
+  on: true,
+  voice: 'rhodes',
+  level: 0.26,
+  cutoff: 1100,
+  decay: 1.1,
+  octave: 0,
+  motif: 'ipanema',
+  pattern: new Array(16).fill(0), // 0 = rest, 1..8 = scale degree
+  bus: AC.createGain(),
+  filter: AC.createBiquadFilter(),
+  verbSend: AC.createGain(),
+  _cellEls: [],
+};
+lead.bus.gain.value = lead.level;
+lead.filter.type = 'lowpass';
+lead.filter.frequency.value = 4000; // per-note filter does the env, this is a safety
+lead.filter.Q.value = 0.3;
+lead.bus.connect(lead.filter);
+lead.filter.connect(master);
+lead.verbSend.gain.value = 0.62;
+lead.filter.connect(lead.verbSend);
+lead.verbSend.connect(reverb);
+lead.delaySend = AC.createGain();
+lead.delaySend.gain.value = 0.0;
+lead.filter.connect(lead.delaySend);
+lead.delaySend.connect(delayBus);
+
+const MOTIFS = {
+  // lounge / bossanova — sparse, syncopated, long sustain
+  ipanema:     [3,0,0,0, 0,0,0,0, 5,0,0,0, 0,0,0,0],   // 2 long notes per pattern
+  bossa_clave: [5,0,0,3, 0,0,1,0, 0,0,3,0, 5,0,0,0],   // bossa 3-2 clave
+  cafe_drift:  [3,0,0,0, 0,0,0,0, 0,0,0,0, 5,0,0,0],   // very lazy, 2 notes spread
+  lounge_sip:  [1,0,0,0, 0,0,3,0, 0,0,0,0, 5,0,0,0],   // 3 notes, scattered
+  rhodes_arp:  [1,0,0,0, 3,0,0,0, 5,0,0,0, 7,0,0,0],   // ascending chord tones
+  moonglow:    [5,0,0,3, 0,0,0,0, 3,0,0,1, 0,0,0,0],   // descending phrase, gap, repeat
+  after_hours: [3,0,0,0, 0,0,1,0, 0,0,0,0, 0,0,3,0],   // 3 notes, breath
+  blue_note:   [5,0,3,0, 0,0,5,0, 3,0,1,0, 0,0,3,0],   // bluesy walking
+  // aaron / techno — original set
+  aaron_stab:  [5,0,0,0, 3,0,0,0, 1,0,0,0, 5,0,3,0],
+  rising_hook: [1,0,0,0, 0,0,3,0, 0,0,5,0, 0,8,0,0],
+  two_note:    [1,0,0,0, 5,0,0,0, 1,0,0,0, 5,0,0,0],
+  summer_arp:  [1,0,3,0, 5,0,8,0, 5,0,3,0, 1,0,5,0],
+  call_resp:   [1,0,3,0, 5,0,3,0, 0,0,0,0, 0,0,0,0],
+  minimal:     [1,0,0,0, 0,0,0,0, 5,0,0,0, 0,0,0,0],
+  descending:  [8,0,0,0, 5,0,0,0, 3,0,0,0, 1,0,0,0],
+  empty:       [0,0,0,0, 0,0,0,0, 0,0,0,0, 0,0,0,0],
+};
+
+// pentatonic semitone offsets for scale degrees 1..8
+const MAJ_PENT = [0, 2, 4, 7, 9, 12, 14, 16];
+const MIN_PENT = [0, 3, 5, 7, 10, 12, 15, 17];
+
+function currentScale(){
+  const chordName = document.getElementById('padChord').value;
+  return (chordName === 'min9') ? MIN_PENT : MAJ_PENT;
+}
+
+function leadFreq(degree){
+  if (!degree) return 0;
+  const root = parseFloat(document.getElementById('padRoot').value);
+  const scale = currentScale();
+  const semis = scale[Math.min(degree-1, scale.length-1)];
+  // pad roots are at C2 area (~65Hz). lead should sit two octaves up by default.
+  const base = root * 4; // two octaves up from pad root
+  return base * Math.pow(2, semis/12 + lead.octave);
+}
+
+function playLeadNote(freq, when, gain, decaySec){
+  switch (lead.voice){
+    case 'pluck':  return voicePluck(freq, when, gain, decaySec);
+    case 'bell':   return voiceBell(freq, when, gain, decaySec);
+    case 'stab':   return voiceStab(freq, when, gain, decaySec);
+    case 'rhodes':
+    default:       return voiceRhodes(freq, when, gain, decaySec);
+  }
+}
+
+// rhodes — sine + triangle octave, soft attack 25ms, long bell-ish decay,
+// gentle static lowpass, NO filter sweep. lounge default.
+function voiceRhodes(freq, when, gain, decaySec){
+  const osc1 = AC.createOscillator();
+  osc1.type = 'sine';
+  osc1.frequency.value = freq;
+  const osc2 = AC.createOscillator();
+  osc2.type = 'triangle';
+  osc2.frequency.value = freq * 2;
+  osc2.detune.value = -4;
+  const filt = AC.createBiquadFilter();
+  filt.type = 'lowpass';
+  filt.frequency.value = Math.max(400, lead.cutoff * 2.2);
+  filt.Q.value = 0.4;
+  const amp = AC.createGain();
+  amp.gain.value = 0;
+  amp.gain.linearRampToValueAtTime(gain * 0.7, when + 0.025);
+  amp.gain.exponentialRampToValueAtTime(0.0001, when + decaySec * 1.4);
+  osc1.connect(amp);
+  osc2.connect(amp);
+  amp.connect(filt);
+  filt.connect(lead.bus);
+  osc1.start(when);
+  osc2.start(when);
+  osc1.stop(when + decaySec * 1.5 + 0.05);
+  osc2.stop(when + decaySec * 1.5 + 0.05);
+}
+
+// pluck — triangle, very fast attack, medium-short decay, light filter sweep.
+// nylon-string bossa feel.
+function voicePluck(freq, when, gain, decaySec){
+  const osc1 = AC.createOscillator();
+  osc1.type = 'triangle';
+  osc1.frequency.value = freq;
+  const osc2 = AC.createOscillator();
+  osc2.type = 'sine';
+  osc2.frequency.value = freq * 2;
+  const filt = AC.createBiquadFilter();
+  filt.type = 'lowpass';
+  filt.Q.value = 1.8;
+  const cPeak = Math.min(6000, lead.cutoff * 2.5);
+  filt.frequency.setValueAtTime(cPeak, when);
+  filt.frequency.exponentialRampToValueAtTime(
+    Math.max(180, lead.cutoff * 0.8), when + Math.min(0.4, decaySec * 0.8));
+  const amp = AC.createGain();
+  amp.gain.value = 0;
+  amp.gain.linearRampToValueAtTime(gain * 0.85, when + 0.003);
+  amp.gain.exponentialRampToValueAtTime(0.0001, when + decaySec * 0.9);
+  osc1.connect(amp);
+  osc2.connect(amp);
+  amp.connect(filt);
+  filt.connect(lead.bus);
+  osc1.start(when);
+  osc2.start(when);
+  osc1.stop(when + decaySec + 0.05);
+  osc2.stop(when + decaySec + 0.05);
+}
+
+// bell — simple FM (carrier sine, modulator at 3.5x ratio).
+// chime / vibe / glockenspiel for chill moments.
+function voiceBell(freq, when, gain, decaySec){
+  const carrier = AC.createOscillator();
+  carrier.type = 'sine';
+  carrier.frequency.value = freq;
+  const mod = AC.createOscillator();
+  mod.type = 'sine';
+  mod.frequency.value = freq * 3.5;
+  const modGain = AC.createGain();
+  modGain.gain.value = freq * 1.2;
+  // FM modulation envelope — bright at attack, fades fast (gives bell ping)
+  modGain.gain.setValueAtTime(freq * 2.4, when);
+  modGain.gain.exponentialRampToValueAtTime(freq * 0.05, when + Math.min(0.4, decaySec * 0.6));
+  mod.connect(modGain);
+  modGain.connect(carrier.frequency);
+  const amp = AC.createGain();
+  amp.gain.value = 0;
+  amp.gain.linearRampToValueAtTime(gain * 0.55, when + 0.005);
+  amp.gain.exponentialRampToValueAtTime(0.0001, when + decaySec * 1.6);
+  carrier.connect(amp);
+  amp.connect(lead.bus);
+  mod.start(when);
+  carrier.start(when);
+  mod.stop(when + decaySec * 1.7 + 0.05);
+  carrier.stop(when + decaySec * 1.7 + 0.05);
+}
+
+// stab — original Aaron voice (saw + square + filter env).
+function voiceStab(freq, when, gain, decaySec){
+  const osc1 = AC.createOscillator();
+  osc1.type = 'sawtooth';
+  osc1.frequency.value = freq;
+  const osc2 = AC.createOscillator();
+  osc2.type = 'square';
+  osc2.frequency.value = freq * 2;
+  osc2.detune.value = -8;
+  const filt = AC.createBiquadFilter();
+  filt.type = 'lowpass';
+  filt.Q.value = 5;
+  const cutoffPeak = Math.min(8000, lead.cutoff * 3.5);
+  filt.frequency.setValueAtTime(cutoffPeak, when);
+  filt.frequency.exponentialRampToValueAtTime(
+    Math.max(120, lead.cutoff), when + Math.min(0.2, decaySec * 0.6));
+  const amp = AC.createGain();
+  amp.gain.value = 0;
+  amp.gain.linearRampToValueAtTime(gain, when + 0.005);
+  amp.gain.exponentialRampToValueAtTime(0.0001, when + decaySec);
+  osc1.connect(amp);
+  osc2.connect(amp);
+  amp.connect(filt);
+  filt.connect(lead.bus);
+  osc1.start(when);
+  osc2.start(when);
+  osc1.stop(when + decaySec + 0.05);
+  osc2.stop(when + decaySec + 0.05);
+}
+
+function applyMotif(name){
+  const m = MOTIFS[name] || MOTIFS.empty;
+  lead.motif = name;
+  lead.pattern = m.slice();
+  refreshLeadUI();
+}
+
+function buildLeadGrid(){
+  const grid = document.getElementById('leadGrid');
+  grid.innerHTML = '';
+  lead._cellEls = [];
+  for (let i=0; i<16; i++){
+    const c = document.createElement('div');
+    c.className = 'lead-cell' + (i%4===0 ? ' beat' : '');
+    c.textContent = '·';
+    c.addEventListener('click', () => {
+      lead.pattern[i] = (lead.pattern[i] + 1) % 9; // 0..8
+      refreshLeadCell(i);
+    });
+    c.addEventListener('contextmenu', (e) => {
+      e.preventDefault();
+      lead.pattern[i] = 0;
+      refreshLeadCell(i);
+    });
+    grid.appendChild(c);
+    lead._cellEls.push(c);
+  }
+  refreshLeadUI();
+}
+
+function refreshLeadCell(i){
+  const v = lead.pattern[i];
+  const el = lead._cellEls[i];
+  el.textContent = v ? String(v) : '·';
+  el.classList.toggle('on', !!v);
+}
+function refreshLeadUI(){
+  for (let i=0; i<16; i++) refreshLeadCell(i);
+}
+
+function scheduleLead(stepIdx, when){
+  if (!lead.on) return;
+  const deg = lead.pattern[stepIdx];
+  if (!deg) return;
+  const freq = leadFreq(deg);
+  if (!freq) return;
+  playLeadNote(freq, when, 0.7, lead.decay);
+  // visual cursor on grid
+  setTimeout(() => {
+    lead._cellEls.forEach((el, i) => el.classList.toggle('cursor', i === stepIdx));
+  }, Math.max(0, (when - AC.currentTime) * 1000));
+}
+
+// ---------- scheduler ----------
+let bpm = 108;
+let isPlaying = false;
+let nextStepTime = 0;
+let stepIndex = 0;
+const LOOKAHEAD_MS = 25;
+const SCHEDULE_AHEAD = 0.12;
+let schedulerId = null;
+
+function stepDur(){ return 60.0 / bpm / 4; } // 16th note
+
+function scheduleStep(stepIdx, when){
+  tracks.forEach(t => {
+    if (t.muted) return;
+    if (!t.pattern[stepIdx]) return;
+    if (!t.sampleName) return;
+    playSample(t.sampleName, when, t.gain, t.pitch, t);
+  });
+  scheduleLead(stepIdx, when);
+  // visual cursor
+  setTimeout(() => {
+    tracks.forEach(t => {
+      t._stepEls.forEach((el, i) => {
+        el.classList.toggle('cursor', i === stepIdx);
+      });
+    });
+    document.getElementById('posMeter').textContent = `step ${stepIdx+1} / 16`;
+  }, Math.max(0, (when - AC.currentTime) * 1000));
+}
+
+function schedulerTick(){
+  while (nextStepTime < AC.currentTime + SCHEDULE_AHEAD){
+    scheduleStep(stepIndex, nextStepTime);
+    nextStepTime += stepDur();
+    stepIndex = (stepIndex + 1) % 16;
+  }
+}
+
+function startTransport(){
+  if (isPlaying) return;
+  if (AC.state === 'suspended') AC.resume();
+  isPlaying = true;
+  stepIndex = 0;
+  nextStepTime = AC.currentTime + 0.08;
+  schedulerId = setInterval(schedulerTick, LOOKAHEAD_MS);
+  if (pad.on) startPadVoices();
+}
+
+function stopTransport(){
+  if (!isPlaying) return;
+  isPlaying = false;
+  clearInterval(schedulerId);
+  stopPadVoices();
+  tracks.forEach(t => t._stepEls.forEach(el => el.classList.remove('cursor')));
+  lead._cellEls.forEach(el => el.classList.remove('cursor'));
+}
+
+// ---------- recording (script processor + lamejs) ----------
+let recorder = null;
+let recordedMp3 = null;
+let recording = false;
+
+function startRecording(){
+  if (recording) return;
+  recordedMp3 = null;
+  document.getElementById('dlBtn').disabled = true;
+  const sr = AC.sampleRate;
+  const enc = new lamejs.Mp3Encoder(1, sr, 192);
+  const chunks = [];
+  const proc = AC.createScriptProcessor(4096, 1, 1);
+  recordTap.connect(proc);
+  proc.connect(AC.destination); // required for processor to fire
+  let frames = 0;
+  proc.onaudioprocess = (e) => {
+    if (!recording) return;
+    const f32 = e.inputBuffer.getChannelData(0);
+    const i16 = new Int16Array(f32.length);
+    for (let i=0; i<f32.length; i++){
+      let s = Math.max(-1, Math.min(1, f32[i]));
+      i16[i] = s < 0 ? s * 0x8000 : s * 0x7FFF;
+    }
+    const buf = enc.encodeBuffer(i16);
+    if (buf.length) chunks.push(buf);
+    frames += f32.length;
+    document.getElementById('recMeter').textContent =
+      ` rec ${(frames/sr).toFixed(1)}s`;
+  };
+  recorder = { proc, enc, chunks, sr };
+  recording = true;
+  document.getElementById('recBtn').classList.add('on');
+}
+
+function stopRecording(){
+  if (!recording) return;
+  recording = false;
+  document.getElementById('recBtn').classList.remove('on');
+  const tail = recorder.enc.flush();
+  if (tail.length) recorder.chunks.push(tail);
+  try { recordTap.disconnect(recorder.proc); } catch(e){}
+  try { recorder.proc.disconnect(); } catch(e){}
+  const blob = new Blob(recorder.chunks, {type:'audio/mp3'});
+  recordedMp3 = URL.createObjectURL(blob);
+  document.getElementById('dlBtn').disabled = false;
+}
+
+// ---------- wire UI ----------
+document.getElementById('playBtn').addEventListener('click', () => {
+  if (isPlaying){ stopTransport(); document.getElementById('playBtn').textContent='play'; }
+  else { startTransport(); document.getElementById('playBtn').textContent='stop'; }
+});
+document.getElementById('recBtn').addEventListener('click', () => {
+  if (recording) stopRecording(); else startRecording();
+});
+document.getElementById('dlBtn').addEventListener('click', () => {
+  if (!recordedMp3) return;
+  const ts = new Date().toISOString().replace(/[:.]/g,'-').slice(0,19);
+  const a = document.createElement('a');
+  a.href = recordedMp3;
+  a.download = `tennis-aaron-${ts}.mp3`;
+  a.click();
+});
+document.getElementById('bpm').addEventListener('change', e => {
+  bpm = parseFloat(e.target.value) || 108;
+});
+document.getElementById('masterVol').addEventListener('input', e => {
+  master.gain.value = parseFloat(e.target.value);
+});
+document.querySelectorAll('button[data-preset]').forEach(btn => {
+  btn.addEventListener('click', () => applyPreset(btn.dataset.preset));
+});
+document.getElementById('padOn').addEventListener('click', () => {
+  pad.on = !pad.on;
+  document.getElementById('padOn').classList.toggle('on', pad.on);
+  document.getElementById('padOn').textContent = pad.on ? 'on' : 'off';
+  if (isPlaying){ if (pad.on) startPadVoices(); else stopPadVoices(); }
+});
+document.getElementById('padRoot').addEventListener('change', () => {
+  if (pad.on && isPlaying) startPadVoices();
+});
+document.getElementById('padChord').addEventListener('change', () => {
+  if (pad.on && isPlaying) startPadVoices();
+});
+document.getElementById('padLevel').addEventListener('input', e => {
+  pad.bus.gain.value = parseFloat(e.target.value);
+});
+document.getElementById('padBright').addEventListener('input', e => {
+  pad.filter.frequency.value = parseFloat(e.target.value);
+});
+document.getElementById('padVerb').addEventListener('input', e => {
+  padVerbSend.gain.value = parseFloat(e.target.value);
+});
+document.getElementById('leadOn').addEventListener('click', () => {
+  lead.on = !lead.on;
+  const b = document.getElementById('leadOn');
+  b.classList.toggle('on', lead.on);
+  b.textContent = lead.on ? 'on' : 'off';
+});
+document.getElementById('leadVoice').addEventListener('change', e => {
+  lead.voice = e.target.value;
+});
+document.getElementById('leadMotif').addEventListener('change', e => {
+  applyMotif(e.target.value);
+});
+document.getElementById('leadOctave').addEventListener('change', e => {
+  lead.octave = parseInt(e.target.value, 10);
+});
+document.getElementById('leadLevel').addEventListener('input', e => {
+  lead.level = parseFloat(e.target.value);
+  lead.bus.gain.value = lead.level;
+});
+document.getElementById('leadBright').addEventListener('input', e => {
+  lead.cutoff = parseFloat(e.target.value);
+});
+document.getElementById('leadDecay').addEventListener('input', e => {
+  lead.decay = parseFloat(e.target.value);
+});
+document.getElementById('leadVerb').addEventListener('input', e => {
+  lead.verbSend.gain.value = parseFloat(e.target.value);
+});
+
+// ---------- boot ----------
+(async () => {
+  await loadManifest();
+  buildTracks();
+  buildLeadGrid();
+  applyMotif('ipanema');
+  applyPreset('bossa');
+})();
+</script>
+</body>
+</html>
