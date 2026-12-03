@@ -1,9 +1,81 @@
 ---
-workflow_step: posthog_live_after_recovery
+workflow_step: posthog_all_pages_live
 agent_type: execute
 token_budget: deep
 last_updated: 2026-12-03
 ---
+## 2026-12-03 EXIT - PostHog on every remaining live page (laroute) (CLOSED)
+Snapshot before this block: none (append only)
+
+### Done
+- [observed] Cia 2026-12-03: "Add everything". 49 older studio pages patched, commit 9bd2b00.
+- [observed] Deployed la-route-qh6yzlkax; 49/49 live with PostHog; / still on studio_v3; /SESSION_STATE.md 404.
+
+### Previous pending
+- done: IN FLIGHT 2026-12-03 deploy (second Done line).
+- carried: every pending item of the earlier blocks below stands as written.
+
+### Pending / open
+- Push to the PUBLIC repo needs Cia's go.
+
+### Operational notes
+- The _pre_posthog snapshots made earlier today keep their pre-PostHog bytes on purpose; where served, they are the only pages without PostHog.
+
+### Durable thought
+none, reason: no new lesson beyond D-0735 and D-0955.
+
+### Repo state
+
+Computed by `exit-stamp` at 2026-12-03T11:21:32-08:00. Do not edit by hand; re-run it.
+
+- repo: `~/Developer/acid-303`
+- branch: `main`
+- HEAD: `9bd2b00 PostHog on the remaining live pages (older versions)` (committed 2026-12-03)
+- tree: **2 uncommitted change(s)**
+- upstream: origin/main (ahead 4, behind 0)
+- merged into HEAD: none
+- NOT merged into HEAD: none
+
+### Why we stopped
+Task complete: deployed and verified live.
+
+---
+
+## 2026-12-03 IN FLIGHT - PostHog on the remaining live pages (laroute)
+Snapshot before this block: none (append only)
+
+### Done
+- [observed] Cia 2026-12-03: "Add everything". Every html file the live site serves (checked by fetching each one: HTTP 200 after redirects) that lacked PostHog now has it: 49 pages, commit 9bd2b00. The _pre_posthog snapshots from earlier today were left as they are.
+
+### Previous pending
+- carried: every pending item of the block below stands; this checkpoint touches none of them.
+
+### Pending / open
+- Deploy (gate asks), then verify on the live site.
+
+### Operational notes
+- none
+
+### Durable thought
+none, reason: checkpoint only.
+
+### Repo state
+
+Computed by `exit-stamp` at 2026-12-03T11:13:32-08:00. Do not edit by hand; re-run it.
+
+- repo: `~/Developer/acid-303`
+- branch: `main`
+- HEAD: `9bd2b00 PostHog on the remaining live pages (older versions)` (committed 2026-12-03)
+- tree: **1 uncommitted change(s)**
+- upstream: origin/main (ahead 4, behind 0)
+- merged into HEAD: none
+- NOT merged into HEAD: none
+
+### Why we stopped
+Not stopped: checkpoint before an outward-facing deploy (D-0226).
+
+---
+
 ## 2026-12-03 EXIT - Recovered after the Mac loss; cookieless PostHog live (acid303) (CLOSED)
 Snapshot before this block: none (append only)
 
