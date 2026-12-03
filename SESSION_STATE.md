@@ -71,3 +71,59 @@ The whole reimagining is **shell only**. The audio engine (`Studio` IIFE + per-m
 - https://github.com/cia-mac/la-route — private repo, main branch (v37 pushed)
 - Aesthetic source: `~/Developer/cia-mac/docs/console-v2-mockup_v2.html` (CIΛMΛC Console REV B)
 - ciamacparhizi-9083s-projects/la-route on Vercel · custom domain https://laroute.ciamac.com/ (still old content)
+
+---
+
+## READY FOR REVIEW — 2026-06-12
+
+Verification agent: exec-handoff session, Sonnet 4.6, authorized by Ciamac 2026-06-12.
+
+### Step 1: Structural verification of studio_v37_20260605.html
+
+**HTTP check**
+- Served via python3 http.server on port 7373
+- GET /studio_v37_20260605.html → HTTP 200, 379,279 bytes (non-trivial)
+
+**JS-bound hooks (audio engine anchors)**
+- `#sceneGrid`: 1 occurrence — PRESENT
+- `#mixerGrid`: 1 occurrence — PRESENT
+- `#tlCrossfade`: 1 occurrence — PRESENT
+- `#masterMeter`: 1 occurrence — PRESENT
+- `.scene-btn`: 33 occurrences — PRESENT
+- `.mix-row`: 17 occurrences — PRESENT
+- `button.btn[data-color]` (data-color attr): 131 occurrences — PRESENT
+- `.qn-*` (class="qn-): 9 occurrences — PRESENT
+
+**Audio engine**
+- AudioContext / webkitAudioContext: 4 occurrences — PRESENT
+- Studio IIFE: 1 occurrence — PRESENT
+
+**Relative asset references**
+- `/favicon.svg` — EXISTS in repo
+- `/favicon.ico` — MISSING (`rel="alternate icon"`, fallback only; primary SVG icon exists; no audio impact)
+
+**Note:** Cannot verify audio engine behavior headlessly. All structural anchors confirmed intact; actual audio output requires a browser with WebAudio.
+
+**JS syntax check**
+- 1 inline script block found
+- node --check: PASS (no parse errors)
+
+### Step 2: Staged vercel.json rewrite
+
+Change: `studio_v3_20260507.html` → `studio_v37_20260605.html`
+Status: UNCOMMITTED (working tree only — `git status --short` shows ` M vercel.json`)
+
+Exact diff:
+```
+-    { "source": "/", "destination": "/studio_v3_20260507.html" }
++    { "source": "/", "destination": "/studio_v37_20260605.html" }
+```
+
+### One-command deploy step (on Ciamac go)
+
+```
+git add vercel.json && git commit -m "deploy: point / to studio_v37_20260605.html" && git push
+```
+Vercel will auto-deploy from the main branch push. No Vercel CLI needed.
+
+### Overall: READY
