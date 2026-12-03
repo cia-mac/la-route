@@ -1,9 +1,84 @@
 ---
-workflow_step: jewel_console_checkpoint
+workflow_step: posthog_live_after_recovery
 agent_type: execute
 token_budget: deep
-last_updated: 2026-06-05
+last_updated: 2026-12-03
 ---
+## 2026-12-03 EXIT - Recovered after the Mac loss; cookieless PostHog live (acid303) (CLOSED)
+Snapshot before this block: none (append only)
+
+### Done
+- [observed] Recovered: cloned cia-mac/la-route to ~/Developer/acid-303; 378 of 384 live files matched; 6 live-only files SHA-1 verified; 5 committed (3e09387). PostHog on studio_v3_20260507.html and .vercelignore per D-0735 (c5531d5).
+- [observed] Deployed la-route-qghnobaqj, Ready, aliased laroute.ciamac.com. Checked live: / and the studio page 200 with PostHog, array.js and /e/ requested, no ph_ storage; /SESSION_STATE.md, /.claude/launch.json, /README.md now 404 (D-0735 exposure closed).
+- [observed] Cia's go in chat 2026-12-03: "add it to every single page", then "Recover".
+
+### Previous pending
+- carried: the IN FLIGHT block directly below and every pending item of the block beneath it stand as written, except the deploy, which is done (line above).
+
+### Pending / open
+- Push of 3e09387 and c5531d5 to cia-mac/la-route (PUBLIC) needs Cia's go; the recovered SESSION_STATE.md would become public there. The v37 switch is still its own go.
+- Lane deploy gate (.claude/settings.json, D-0725) was not recovered with the folder; run bin/lane-hooks install before the next deploy.
+
+### Operational notes
+- PostHog: same project and init as ciamac.com (cookieless_mode always, person_profiles never, no recording, no surveys).
+
+### Durable thought
+none, reason: the lesson (Vercel file ids are SHA-1, recover by git clone first, overlay deployment files) is already in D-0955.
+
+### Repo state
+
+Computed by `exit-stamp` at 2026-12-03T10:47:12-08:00. Do not edit by hand; re-run it.
+
+- repo: `~/Developer/acid-303`
+- branch: `main`
+- HEAD: `c5531d5 Add cookieless PostHog to the live page; restore .vercelignore (D-0735)` (committed 2026-12-03)
+- tree: **2 uncommitted change(s)**
+- upstream: origin/main (ahead 2, behind 0)
+- merged into HEAD: none
+- NOT merged into HEAD: none
+
+### Why we stopped
+Task complete: recovered, patched, deployed and checked live.
+
+---
+
+## 2026-12-03 IN FLIGHT - PostHog deploy after recovery (acid303)
+Snapshot before this block: none (append only)
+
+### Done
+- [observed] Cloned cia-mac/la-route (main e6829f0) to ~/Developer/acid-303; 378 of 384 live files (dpl_Cs9xUAQUF7rvVPgY6ovvgPDfwnDi) matched; the 6 others were downloaded, SHA-1 verified, 5 committed in 3e09387 (server.log stays gitignored). .vercelignore restored per D-0735 (.claude, .superpowers, SESSION_STATE*.md, *.lock, README.md): the next deploy stops serving the working notes.
+- [observed] Cookieless PostHog added (same project and init as ciamac.com, Cia 2026-12-03: "add it to every single page", then "Recover"). Commit c5531d5.
+
+### Previous pending
+- carried: every pending item of the block below this one, unchanged; this checkpoint does not touch them.
+
+### Pending / open
+- Deploy: npx -y vercel --prod --yes from this folder (gate asks). Live page stays studio_v3 (vercel.json unchanged); v37 is still its own go. Push to cia-mac/la-route (PUBLIC) needs Cia's go.
+- Verify live: PostHog script present and an event accepted.
+
+### Operational notes
+- Old Mac died 2026-11-19; this folder was recovered this session.
+
+### Durable thought
+none, reason: checkpoint only; the exit block decides.
+
+### Repo state
+
+Computed by `exit-stamp` at 2026-12-03T10:43:28-08:00. Do not edit by hand; re-run it.
+
+- repo: `~/Developer/acid-303`
+- branch: `main`
+- HEAD: `c5531d5 Add cookieless PostHog to the live page; restore .vercelignore (D-0735)` (committed 2026-12-03)
+- tree: clean
+- upstream: origin/main (ahead 2, behind 0)
+- merged into HEAD: none
+- NOT merged into HEAD: none
+
+### Why we stopped
+Not stopped: checkpoint before an outward-facing deploy (D-0226).
+
+---
+
 
 # la route — sound machine instrument
 
